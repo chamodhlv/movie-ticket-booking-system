@@ -9,6 +9,7 @@ import { User } from "../users/user.model";
 import { ensureManualCode, formatManualCode } from "./manualCode";
 import { qrDataUrl } from "./qr";
 import { createTicketToken } from "./ticketToken";
+import { cancellationOffer } from "../booking/cancellationPolicy";
 
 // The short code people read out loud or see on screen, e.g. "7F3A9C21". It is just the last 8
 // characters of the booking id. Not secret and not enough to open a ticket; it is only a label.
@@ -80,6 +81,9 @@ export async function getTicketForViewer(
       currency: booking.currency,
       usedAt: booking.usedAt ?? null,
       createdAt: booking.createdAt,
+      // Only filled for cancelled bookings (the page shows "refund of ...").
+      refundAmount: booking.refundAmount ?? null,
+      cancelCause: booking.cancelCause ?? null,
     },
     showtime: {
       id: showtime._id.toString(),
@@ -97,6 +101,12 @@ export async function getTicketForViewer(
     },
     cinema: { name: cinema.name, city: cinema.city, address: cinema.address },
     hall: { name: hall.name },
+    // What cancelling would do RIGHT NOW (the page shows or hides the button and the refund from
+    // this). Null when the booking can't be cancelled at all.
+    cancellation:
+      booking.status === "confirmed" && showtime.status === "scheduled"
+        ? cancellationOffer(booking.totalAmount, showtime.startTime)
+        : null,
     // Only a ticket that can still get you in shows a QR code. A used or cancelled one
     // shows its status instead (the page handles that).
     ticket:

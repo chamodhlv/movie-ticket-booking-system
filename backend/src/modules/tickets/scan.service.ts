@@ -85,7 +85,9 @@ export async function scanTicket(
   };
 
   // ---- Checks that need no write. The order matters: say the most useful thing first. ----
-  if (booking.status === "cancelled") return { result: "cancelled", ticket };
+  // "cancelling" = a cancellation has started: the ticket is already dead.
+  if (booking.status === "cancelled" || booking.status === "cancelling")
+    return { result: "cancelled", ticket };
   if (showtime.status === "cancelled")
     return { result: "showing_cancelled", ticket };
   if (booking.status === "used")

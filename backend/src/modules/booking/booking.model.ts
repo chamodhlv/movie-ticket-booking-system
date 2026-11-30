@@ -27,15 +27,23 @@ const bookingSchema = new Schema(
     // "I already processed this payment" (see the unique index below). It is optional only
     // because the dev helper `seed:booked` creates bookings without a real payment.
     paymentIntentId: { type: String },
-    // Part 10 adds the ticket token, Part 11 uses the cancelled status.
     // confirmed = paid and not yet scanned at the door
     // used      = scanned by staff (the ticket can't be used a second time)
-    // cancelled = cancelled and refunded (Part 11)
+    // cancelling = a cancellation has started: the ticket is already dead, but the refund and the
+    //              freeing of the seats are still being finished (see cancellation.service.ts)
+    // cancelled  = cancellation finished: refund requested, seats freed
     status: {
       type: String,
-      enum: ["confirmed", "cancelled", "used"],
+      enum: ["confirmed", "cancelling", "cancelled", "used"],
       default: "confirmed",
     },
+    // ---- Cancellation details (Part 11) ----
+    cancelCause: { type: String, enum: ["customer", "showing_cancelled"] },
+    cancelledAt: { type: Date },
+    refundAmount: { type: Number, min: 0 }, // minor units; decided when the cancellation STARTS
+    refundId: { type: String }, // Stripe's refund id ("re_...") once the refund was created
+    refundStatus: { type: String }, // Stripe's status for it: "succeeded", "pending", ...
+    cancellationEmailSentAt: { type: Date },
     // The short code ("K7M2-9QXP") printed under the QR code. If a camera can't read the QR, staff
     // type this instead. unique = no two bookings share one; sparse = old bookings that were made
     // before this field existed (no value at all) don't count as duplicates of each other.
