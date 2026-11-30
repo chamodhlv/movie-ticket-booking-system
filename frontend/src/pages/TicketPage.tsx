@@ -5,6 +5,7 @@ import { getErrorMessage } from "../api/errors";
 import { btnSecondary } from "../components/admin/styles";
 import { formatLongDate, formatMoney, formatTime } from "../lib/dates";
 import type { TicketResponse } from "../types/ticket";
+import CancelBookingPanel from "../components/CancelBookingPanel";
 
 // The colored strip at the top: can this ticket get you in right now?
 function StatusBanner({ data }: { data: TicketResponse }) {
@@ -18,13 +19,26 @@ function StatusBanner({ data }: { data: TicketResponse }) {
     text = booking.usedAt
       ? `This ticket was already used on ${formatLongDate(booking.usedAt)} at ${formatTime(booking.usedAt)}.`
       : "This ticket was already used.";
+  } else if (booking.status === "cancelling") {
+    // Accepted, but the refund is still being finished in the background. The ticket is already dead.
+    tone = "border-amber-800 bg-amber-950 text-amber-200";
+    text = `Cancellation in progress. This ticket no longer works. Your refund${
+      booking.refundAmount ? ` of ${formatMoney(booking.refundAmount)}` : ""
+    } is being processed, and we'll e-mail you when it's done.`;
   } else if (booking.status === "cancelled") {
     tone = "border-red-800 bg-red-950 text-red-300";
-    text = "This booking was cancelled.";
+    const refund = booking.refundAmount
+      ? ` You were refunded ${formatMoney(booking.refundAmount)}; banks usually take 5 to 10 business days to show it.`
+      : "";
+    text =
+      booking.cancelCause === "showing_cancelled"
+        ? `The cinema cancelled this showing.${refund}`
+        : `You cancelled this booking.${refund}`;
   } else if (showtime.status === "cancelled") {
     // Paid and not yet refunded, but the cinema called the show off.
     tone = "border-red-800 bg-red-950 text-red-300";
-    text = "This showing was cancelled by the cinema.";
+    text =
+      "This showing was cancelled by the cinema. Your refund is being arranged.";
   }
 
   return (
@@ -61,8 +75,15 @@ export default function TicketPage() {
     retry: false, // a 404 ("not your ticket") won't get better by asking again
     // While the ticket is still valid, quietly re-check every 20 s. When staff scan it, this
     // page then flips to "already used" by itself, which also tells the customer it worked.
-    refetchInterval: (q) =>
-      q.state.data?.booking.status === "confirmed" ? 20_000 : false,
+    // While the ticket is still valid, quietly re-check every 20 s. When staff scan it, this
+    // page then flips to "already used" by itself, which also tells the customer it worked.
+    // While a cancellation is being finished, check more often so it flips to "cancelled".
+    refetchInterval: (q) => {
+      const status = q.state.data?.booking.status;
+      if (status === "confirmed") return 20_000;
+      if (status === "cancelling") return 5_000;
+      return false;
+    },
   });
 
   if (query.isLoading)
@@ -158,6 +179,11 @@ export default function TicketPage() {
           )}
         </div>
       </article>
+
+      {/* Only present while the booking can still be cancelled (or was too late to): the server decides */}
+      {data.cancellation && (
+        <CancelBookingPanel bookingId={booking.id} offer={data.cancellation} />
+      )}
 
       {ticket && (
         <p className="mt-4 text-xs text-slate-500">

@@ -1,6 +1,8 @@
 import type { SeatType } from "../lib/seatLayout";
+import type { CancelCause, CancellationOffer } from "./bookings";
 
-export type BookingStatus = "confirmed" | "used" | "cancelled";
+// cancelling = a cancellation was accepted and the refund is still being finished
+export type BookingStatus = "confirmed" | "used" | "cancelling" | "cancelled";
 
 // GET /api/bookings/:bookingId
 export type TicketResponse = {
@@ -13,6 +15,8 @@ export type TicketResponse = {
     currency: string;
     usedAt: string | null; // when staff scanned it
     createdAt: string;
+    refundAmount: number | null; // only for cancelled bookings
+    cancelCause: CancelCause | null;
   };
   showtime: {
     id: string;
@@ -30,6 +34,8 @@ export type TicketResponse = {
   };
   cinema: { name: string; city: string; address: string };
   hall: { name: string };
+  // What cancelling would do right now. Null when the booking can't be cancelled at all.
+  cancellation: CancellationOffer | null;
   // manualCode is the backup code staff can type, e.g. "K7M2-9QXP".
   ticket: { token: string; qrDataUrl: string; manualCode: string } | null;
 };
