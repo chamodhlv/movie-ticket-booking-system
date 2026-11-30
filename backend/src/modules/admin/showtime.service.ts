@@ -8,6 +8,7 @@ import { Movie } from "../catalog/movie.model";
 import { Showtime } from "../catalog/showtime.model";
 import type { ShowtimeInput } from "./admin.schemas";
 import { BookedSeat } from "../booking/bookedSeat.model";
+import { Booking } from "../booking/booking.model";
 
 const BUFFER_MINUTES = 20; // cleaning + ads between two shows in the same hall
 
@@ -22,10 +23,14 @@ export async function saveShowtime(
     const existing = await Showtime.findById(existingId).lean();
     if (!existing) throw new HttpError(404, "Showtime not found");
     // Tickets already sold for this show would silently change meaning, so refuse.
-    if (await BookedSeat.exists({ showtime: existingId }))
+    if (existing.status === "cancelled")
+      throw new HttpError(409, "A cancelled showing can't be edited");
+    // Tickets already sold for this show would silently change meaning, so refuse. (Any booking
+    // counts, even a cancelled one: it is still history that points at this showing.)
+    if (await Booking.exists({ showtime: existingId }))
       throw new HttpError(
         409,
-        "This showtime already has bookings, so it can't be edited",
+        "This showtime already has bookings, so it can't be edited. Cancel it and add a new one instead",
       );
   }
   if (input.startTime < now)

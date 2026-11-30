@@ -31,6 +31,7 @@ const showtimeSchema = new Schema(
       type: String,
       enum: ["scheduled", "cancelled"],
       default: "scheduled",
+      cancelledAt: { type: Date }, // when an admin cancelled it (Part 11)
     },
   },
   { timestamps: true },

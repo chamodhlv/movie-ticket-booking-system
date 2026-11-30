@@ -21,7 +21,7 @@ export type CheckoutStatus = {
   checkoutId: string;
   status: "pending" | "completed" | "refunded" | "canceled";
   bookingId?: string;
-  refundReason?: "seats_unavailable" | "amount_mismatch";
+  refundReason?: "seats_unavailable" | "amount_mismatch" | "showing_cancelled";
   seats: CheckoutSeat[];
   totalAmount: number;
   currency: string;

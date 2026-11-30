@@ -19,8 +19,10 @@ import {
 } from "./admin.schemas";
 import { countSeats, layoutSignature } from "./hall.service";
 import { saveShowtime } from "./showtime.service";
-import { BookedSeat } from "../booking/bookedSeat.model";
 import { adminUsersRouter } from "./users.routes";
+import type { Types } from "mongoose";
+import { Booking } from "../booking/booking.model";
+import { cancelShowing } from "../booking/showingCancellation.service";
 
 export const adminRouter = Router();
 
@@ -214,10 +216,38 @@ adminRouter.get("/showtimes", async (req, res) => {
     .lean();
   const titleById = new Map(movies.map((m) => [m._id.toString(), m.title]));
 
+  // Per show: `total` = every booking it ever had (decides whether it may be edited or deleted,
+  // because even a cancelled booking is history that points at the show) and `active` = the PAID
+  // ones right now (the people a cancellation would refund). ONE grouped query for the whole list,
+  // not one per row: it counts bookings per (show, status), and we add the groups up below.
+  const groups = await Booking.aggregate<{
+    _id: { showtime: Types.ObjectId; status: string };
+    n: number;
+  }>([
+    { $match: { showtime: { $in: showtimes.map((s) => s._id) } } },
+    {
+      $group: {
+        _id: { showtime: "$showtime", status: "$status" },
+        n: { $sum: 1 },
+      },
+    },
+  ]);
+  const countById = new Map<string, { total: number; active: number }>();
+  for (const g of groups) {
+    const key = g._id.showtime.toString();
+    const entry = countById.get(key) ?? { total: 0, active: 0 };
+    entry.total += g.n;
+    if (g._id.status === "confirmed" || g._id.status === "used")
+      entry.active += g.n;
+    countById.set(key, entry);
+  }
+
   res.json({
     showtimes: showtimes.map((s) => ({
       ...s,
       movieTitle: titleById.get(s.movie.toString()) ?? "(deleted movie)",
+      bookingCount: countById.get(s._id.toString())?.active ?? 0,
+      hasBookings: (countById.get(s._id.toString())?.total ?? 0) > 0,
     })),
   });
 });
@@ -240,13 +270,20 @@ adminRouter.put(
   },
 );
 
+// POST /api/admin/showtimes/:id/cancel  ->  the cinema cancels the showing; every booking is
+// refunded in full in the background and every customer is e-mailed.
+adminRouter.post("/showtimes/:id/cancel", async (req, res) => {
+  res.json(await cancelShowing(parseObjectId(req.params.id), req.user!.id));
+});
+
+// Only a showing that never had a booking can be deleted. Otherwise bookings (and their tickets,
+// refunds and e-mails) would point at nothing. Use "cancel" for those.
 adminRouter.delete("/showtimes/:id", async (req, res) => {
   const id = parseObjectId(req.params.id);
-  // Part 11 replaces this with "cancel the show and refund every booking".
-  if (await BookedSeat.exists({ showtime: id }))
+  if (await Booking.exists({ showtime: id }))
     throw new HttpError(
       409,
-      "This showtime has bookings and can't be deleted (cancelling with refunds comes in Part 11)",
+      "This showtime has bookings, so it can't be deleted. Cancel it instead: customers are refunded and e-mailed",
     );
   const deleted = await Showtime.findByIdAndDelete(id);
   if (!deleted) throw new HttpError(404, "Showtime not found");

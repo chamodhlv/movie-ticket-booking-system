@@ -48,11 +48,16 @@ export async function beginCancellation(
   userId?: string,
 ): Promise<boolean> {
   const result = await Booking.updateOne(
-    // The filter IS the safety: this only matches while the booking is still "confirmed".
-    // Two simultaneous clicks, or a cancel racing the door scanner: exactly one matches.
+    // The filter IS the safety: this only matches while the booking is still in an allowed
+    // state. Two simultaneous clicks, or a cancel racing the door scanner: exactly one matches.
+    // A customer can only cancel a "confirmed" ticket. When the CINEMA cancels the showing, a
+    // ticket that was already scanned in ("used") is refunded too.
     {
       _id: bookingId,
-      status: "confirmed",
+      status:
+        cause === "showing_cancelled"
+          ? { $in: ["confirmed", "used"] }
+          : "confirmed",
       ...(userId ? { user: userId } : {}),
     },
     { $set: { status: "cancelling", cancelCause: cause, refundAmount } },

@@ -20,6 +20,7 @@ import {
   type EmailJobData,
   type TicketJobData,
 } from "./emailQueue";
+import { sweepCancelledShowings } from "../modules/booking/showingCancellation.service";
 
 // The worker is the other half of the queue: it waits for jobs and runs the function below for
 // each one. It can run inside the API process (server.ts) or as its own process (worker.ts);
@@ -33,6 +34,7 @@ export function startEmailWorker() {
         await sweepMissingTicketEmails(); // ticket e-mails that were never queued
         await sweepStuckCancellations(); // refunds that were never finished
         await sweepMissingCancellationEmails(); // "you were refunded" e-mails never queued
+        await sweepCancelledShowings(); // bookings that slipped into a showing as it was cancelled
         return;
       }
       // Every other job carries a booking id. (A job's data type is the same for all names, so
