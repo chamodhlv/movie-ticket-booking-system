@@ -9,6 +9,7 @@ import { releaseSeats } from "../booking/holds";
 import { Checkout } from "./checkout.model";
 import { enqueueTicketEmail } from "../../queues/emailQueue";
 import { createUniqueManualCode } from "../tickets/manualCode";
+import { Showtime } from "../catalog/showtime.model";
 
 // =============================================================================
 // TURNING A PAID PAYMENT INTO A BOOKING. This runs ONLY from Stripe's webhook, never because the
@@ -70,6 +71,22 @@ export async function fulfillPayment(
       "Payment amount does not match the checkout, refunding",
     );
     await refund(checkout._id, pi.id, "amount_mismatch");
+    return "refunded";
+  }
+
+  // The cinema may have cancelled this showing while the customer was typing their card number.
+  // Paid for a show that no longer exists: the money goes straight back, no booking is made.
+  // (A cancel landing in the few milliseconds AFTER this check is caught later by the sweeper,
+  // see sweepCancelledShowings in showingCancellation.service.ts.)
+  const showing = await Showtime.findById(checkout.showtime)
+    .select("status")
+    .lean();
+  if (!showing || showing.status !== "scheduled") {
+    logger.warn(
+      { paymentIntent: pi.id },
+      "Payment for a cancelled showing, refunding",
+    );
+    await refund(checkout._id, pi.id, "showing_cancelled");
     return "refunded";
   }
 
@@ -185,7 +202,7 @@ async function afterBooked(
 export async function refund(
   checkoutId: mongoose.Types.ObjectId,
   paymentIntentId: string,
-  reason: "seats_unavailable" | "amount_mismatch",
+  reason: "seats_unavailable" | "amount_mismatch" | "showing_cancelled",
 ) {
   await stripe.refunds.create(
     { payment_intent: paymentIntentId, metadata: { reason } },

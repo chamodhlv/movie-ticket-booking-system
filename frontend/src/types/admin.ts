@@ -52,6 +52,8 @@ export type AdminShowtime = {
   prices: Prices;
   status: "scheduled" | "cancelled";
   movieTitle: string;
+  bookingCount: number; // PAID bookings right now (cancelled ones don't count)
+  hasBookings: boolean; // any booking at all, even cancelled: then it can't be edited or deleted
 };
 
 export type ShowtimeInput = {
@@ -76,4 +78,11 @@ export type AdminUserPage = {
   total: number;
   page: number;
   pageSize: number;
+};
+
+// POST /api/admin/showtimes/:id/cancel
+export type CancelShowingResult = {
+  showtime: { id: string; status: "cancelled" };
+  alreadyCancelled: boolean;
+  refundsStarted: number; // bookings whose refund was just started
 };

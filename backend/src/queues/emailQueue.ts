@@ -4,12 +4,17 @@ import { queueConnection } from "./connection";
 
 export const EMAIL_QUEUE = "email";
 
-// This queue carries two kinds of job, told apart by the job's NAME:
-//   "ticket" -> { bookingId }  send the ticket e-mail for one booking
-//   "sweep"  -> {}             look for bookings whose e-mail never got queued (see below)
+// This queue (despite its name) carries every background job of the booking system, told apart
+// by the job's NAME:
+//   "ticket"       -> { bookingId }  send the ticket e-mail for one booking
+//   "cancel"       -> { bookingId }  finish a cancellation: refund, free seats (Part 11)
+//   "cancel-email" -> { bookingId }  tell the customer their booking was cancelled
+//   "sweep"        -> {}             the safety net that finds work that was never queued (below)
 export const TICKET_JOB = "ticket";
+export const CANCEL_JOB = "cancel";
+export const CANCEL_EMAIL_JOB = "cancel-email";
 export const SWEEP_JOB = "sweep";
-export type TicketJobData = { bookingId: string };
+export type TicketJobData = { bookingId: string }; // the shape of every job except "sweep"
 export type EmailJobData = TicketJobData | Record<string, never>;
 
 // WHY A QUEUE AT ALL? The Stripe webhook must answer quickly, and sending e-mail is slow and can
@@ -36,6 +41,26 @@ emailQueue.on("error", (err) => logger.error(err, "Email queue error"));
 // Redis's own separator and BullMQ rejects it.
 export const ticketEmailJobId = (bookingId: string) =>
   `ticket-email-${bookingId}`;
+
+export const cancelJobId = (bookingId: string) => `cancel-${bookingId}`;
+export const cancelEmailJobId = (bookingId: string) =>
+  `cancel-email-${bookingId}`;
+
+export async function enqueueCancellation(bookingId: string) {
+  await emailQueue.add(
+    CANCEL_JOB,
+    { bookingId },
+    { jobId: cancelJobId(bookingId) },
+  );
+}
+
+export async function enqueueCancellationEmail(bookingId: string) {
+  await emailQueue.add(
+    CANCEL_EMAIL_JOB,
+    { bookingId },
+    { jobId: cancelEmailJobId(bookingId) },
+  );
+}
 
 export async function enqueueTicketEmail(bookingId: string) {
   await emailQueue.add(

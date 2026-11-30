@@ -1,9 +1,7 @@
 import { DateTime } from "luxon";
 import { Types } from "mongoose";
-import type { ErrorResponse } from "resend";
 import { env } from "../../config/env";
 import { logger } from "../../config/logger";
-import { resend } from "../../config/resend";
 import { escapeHtml } from "../../utils/escapeHtml";
 import { Booking } from "../booking/booking.model";
 import { qrPngBuffer } from "./qr";
@@ -14,34 +12,13 @@ import {
 } from "./ticket.service";
 import { createTicketToken } from "./ticketToken";
 import { formatManualCode } from "./manualCode";
+import { sendMail } from "../email/mailer";
 
 // The <img> in the HTML points at "cid:ticket-qr". CID = "content id": it refers to the
 // attachment that carries the same contentId. That makes the QR part of the e-mail itself, so
 // it shows even when the e-mail app blocks remote images. (Gmail also refuses data: URLs in
 // <img>, which is why we don't just paste the QR as base64 into the HTML.)
 const QR_CID = "ticket-qr";
-
-// Thrown when Resend says no. `retryable` tells the worker whether trying again can help.
-export class EmailSendError extends Error {
-  constructor(
-    message: string,
-    public retryable: boolean,
-  ) {
-    super(message);
-  }
-}
-
-// Which Resend failures are worth retrying?
-//   no status code      -> we never got an answer (network down, timeout): retry
-//   429                 -> "slow down" / quota: retry later
-//   409                 -> the same send is still in flight: retry
-//   5xx                 -> Resend itself is having trouble: retry
-//   any other 4xx       -> OUR request is wrong (bad API key, forbidden recipient, invalid
-//                          address). Sending it again identically will fail identically.
-function isRetryable(error: ErrorResponse): boolean {
-  const code = error.statusCode;
-  return code === null || code === 429 || code === 409 || code >= 500;
-}
 
 const money = (minorUnits: number, currency: string) =>
   new Intl.NumberFormat("en-LK", { style: "currency", currency }).format(
@@ -165,36 +142,24 @@ export async function sendTicketEmail(
   const qr = await qrPngBuffer(createTicketToken(id));
   const { subject, html, text } = buildTicketEmail(data, `cid:${QR_CID}`);
 
-  // HARD PART: Resend does NOT throw when sending fails. It RETURNS { data, error }. If we
-  // ignored `error`, the worker would think everything worked and the e-mail would be lost
-  // silently. So we convert it into a real exception, which makes BullMQ retry (or give up).
-  const { error } = await resend.emails.send(
-    {
-      from: env.EMAIL_FROM,
-      to: user.email,
-      subject,
-      html,
-      text,
-      attachments: [
-        {
-          filename: "ticket-qr.png",
-          content: qr,
-          contentType: "image/png",
-          contentId: QR_CID, // marks it as inline and matches "cid:ticket-qr" in the HTML
-        },
-      ],
-    },
-    {
-      // HARD PART: the idempotency key protects against "sent, but we crashed before we could
-      // record it". The retry sends the SAME key, and Resend (for 24 hours) answers with the
-      // original e-mail instead of sending a second copy. force adds a timestamp so a manual
-      // re-send really sends.
-      idempotencyKey: options.force
-        ? `ticket-email-${id}-${Date.now()}`
-        : `ticket-email-${id}`,
-    },
-  );
-  if (error) throw new EmailSendError(error.message, isRetryable(error));
+  await sendMail({
+    to: user.email,
+    subject,
+    html,
+    text,
+    attachments: [
+      {
+        filename: "ticket-qr.png",
+        content: qr,
+        contentType: "image/png",
+        contentId: QR_CID, // marks it as inline and matches "cid:ticket-qr" in the HTML
+      },
+    ],
+    // force adds a timestamp so a manual re-send (npm run email:test) really sends.
+    idempotencyKey: options.force
+      ? `ticket-email-${id}-${Date.now()}`
+      : `ticket-email-${id}`,
+  });
 
   await Booking.updateOne(
     { _id: booking._id },

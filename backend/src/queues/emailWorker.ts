@@ -1,19 +1,26 @@
 import { UnrecoverableError, Worker } from "bullmq";
 import { Types } from "mongoose";
 import { logger } from "../config/logger";
+import { sendCancellationEmail } from "../modules/booking/cancellationEmail";
+import { finishCancellation } from "../modules/booking/cancellation.service";
 import {
-  EmailSendError,
-  sendTicketEmail,
-} from "../modules/tickets/ticketEmail";
+  sweepMissingCancellationEmails,
+  sweepStuckCancellations,
+} from "../modules/booking/cancellationSweeper";
+import { EmailSendError } from "../modules/email/mailer";
+import { sendTicketEmail } from "../modules/tickets/ticketEmail";
 import { sweepMissingTicketEmails } from "../modules/tickets/ticketEmailSweeper";
 import { workerConnection } from "./connection";
 import {
+  CANCEL_EMAIL_JOB,
+  CANCEL_JOB,
   EMAIL_QUEUE,
   SWEEP_JOB,
   scheduleEmailSweeper,
   type EmailJobData,
   type TicketJobData,
 } from "./emailQueue";
+import { sweepCancelledShowings } from "../modules/booking/showingCancellation.service";
 
 // The worker is the other half of the queue: it waits for jobs and runs the function below for
 // each one. It can run inside the API process (server.ts) or as its own process (worker.ts);
@@ -24,14 +31,22 @@ export function startEmailWorker() {
     async (job) => {
       // The scheduled safety-net job (see scheduleEmailSweeper) has its own handler.
       if (job.name === SWEEP_JOB) {
-        await sweepMissingTicketEmails();
+        await sweepMissingTicketEmails(); // ticket e-mails that were never queued
+        await sweepStuckCancellations(); // refunds that were never finished
+        await sweepMissingCancellationEmails(); // "you were refunded" e-mails never queued
+        await sweepCancelledShowings(); // bookings that slipped into a showing as it was cancelled
         return;
       }
-      // Any other job is a ticket e-mail. (A job's data type is the same for all names, so we
-      // tell TypeScript which shape this name carries.)
-      const { bookingId } = job.data as TicketJobData;
+      // Every other job carries a booking id. (A job's data type is the same for all names, so
+      // we tell TypeScript which shape these names carry.)
+      const bookingId = new Types.ObjectId(
+        (job.data as TicketJobData).bookingId,
+      );
       try {
-        await sendTicketEmail(new Types.ObjectId(bookingId));
+        if (job.name === CANCEL_JOB) await finishCancellation(bookingId);
+        else if (job.name === CANCEL_EMAIL_JOB)
+          await sendCancellationEmail(bookingId);
+        else await sendTicketEmail(bookingId); // "ticket"
       } catch (err) {
         // An error we KNOW can't be fixed by trying again (bad API key, a recipient Resend
         // forbids...) must not be retried 8 times. UnrecoverableError tells BullMQ to fail the
@@ -57,7 +72,7 @@ export function startEmailWorker() {
     const attempts = job?.opts.attempts ?? 1;
     const final =
       err instanceof UnrecoverableError || (job?.attemptsMade ?? 0) >= attempts;
-    const what = job?.name === SWEEP_JOB ? "E-mail sweep" : "Ticket e-mail";
+    const what = `Job "${job?.name}"`;
     const details = {
       jobId: job?.id,
       bookingId: job?.data.bookingId,

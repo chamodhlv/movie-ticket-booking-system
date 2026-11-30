@@ -10,6 +10,7 @@ import type {
   ShowtimeInput,
 } from "../types/admin";
 import type { AdminUser, AdminUserPage } from "../types/admin";
+import type { CancelShowingResult } from "../types/admin";
 
 // Every call here goes to /api/admin/... (admin role required by the backend), except
 // the movie and cinema LISTS, which reuse the public endpoints.
@@ -108,4 +109,11 @@ export async function setUserRole(id: string, role: "customer" | "staff") {
       role,
     })
   ).data.user;
+}
+
+// The cinema cancels a whole showing: every booking is refunded in full, in the background.
+export async function cancelShowtime(id: string) {
+  return (
+    await api.post<CancelShowingResult>(`/api/admin/showtimes/${id}/cancel`)
+  ).data;
 }

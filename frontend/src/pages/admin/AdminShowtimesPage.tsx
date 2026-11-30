@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
+  cancelShowtime,
   createShowtime,
   deleteShowtime,
   fetchAdminMovies,
@@ -46,6 +47,7 @@ export default function AdminShowtimesPage() {
   const [date, setDate] = useState(todayIso());
   const [editing, setEditing] = useState<AdminShowtime | "new" | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const { data: cinemas = [] } = useQuery({
     queryKey: ["admin", "cinemas"],
@@ -79,6 +81,25 @@ export default function AdminShowtimesPage() {
       return invalidate();
     },
     onError: (err) => setActionError(getErrorMessage(err)),
+  });
+
+  // The cinema calls a whole showing off. The server answers at once; the refunds and e-mails
+  // then happen in the background, so the message says "are being", not "were".
+  const cancel = useMutation({
+    mutationFn: cancelShowtime,
+    onSuccess: (r) => {
+      setActionError(null);
+      setNotice(
+        r.refundsStarted > 0
+          ? `Showing cancelled. ${r.refundsStarted} booking${r.refundsStarted === 1 ? " is" : "s are"} being refunded in full and the customers are being e-mailed.`
+          : "Showing cancelled. It had no bookings to refund.",
+      );
+      return invalidate();
+    },
+    onError: (err) => {
+      setNotice(null);
+      setActionError(getErrorMessage(err));
+    },
   });
 
   const now = Date.now();
@@ -146,6 +167,14 @@ export default function AdminShowtimesPage() {
       <ErrorBanner
         message={actionError ?? (error ? getErrorMessage(error) : null)}
       />
+      {notice && (
+        <p
+          role="status"
+          className="rounded-lg border border-emerald-800 bg-emerald-950 px-3 py-2 text-sm text-emerald-300"
+        >
+          {notice}
+        </p>
+      )}
 
       {editing && hallId && (
         <ShowtimeForm
@@ -166,13 +195,14 @@ export default function AdminShowtimesPage() {
                 <th className="p-3">Movie</th>
                 <th className="p-3">Format · language</th>
                 <th className="p-3">Prices</th>
+                <th className="p-3">Bookings</th>
                 <th className="p-3" />
               </tr>
             </thead>
             <tbody>
               {isLoading && (
                 <tr>
-                  <td colSpan={5} className="p-4 text-slate-400">
+                  <td colSpan={6} className="p-4 text-slate-400">
                     Loading…
                   </td>
                 </tr>
@@ -186,6 +216,11 @@ export default function AdminShowtimesPage() {
               )}
               {showtimes.map((s) => {
                 const started = new Date(s.startTime).getTime() < now;
+                // Cancelling: only a showing that is still scheduled and hasn't started.
+                const canCancel = s.status === "scheduled" && !started;
+                // Editing/deleting: only if it never had a booking, not even a cancelled one (the
+                // server enforces this too; once there are bookings, "Cancel showing" is the way out).
+                const untouched = !s.hasBookings;
                 return (
                   <tr key={s._id} className="border-t border-slate-800">
                     <td className="p-3 whitespace-nowrap">
@@ -209,9 +244,10 @@ export default function AdminShowtimesPage() {
                         ),
                       )}
                     </td>
+                    <td className="p-3">{s.bookingCount}</td>
                     <td className="p-3 text-right whitespace-nowrap">
-                      {/* The server refuses to edit a show that already started, so hide the button */}
-                      {!started && (
+                      {/* The server refuses to edit a show that already started or has bookings, so hide the button */}
+                      {!started && s.status === "scheduled" && untouched && (
                         <button
                           className={btnLink}
                           onClick={() => setEditing(s)}
@@ -219,16 +255,33 @@ export default function AdminShowtimesPage() {
                           Edit
                         </button>
                       )}
-                      <button
-                        className={btnDanger}
-                        disabled={remove.isPending}
-                        onClick={() => {
-                          if (window.confirm("Delete this showtime?"))
-                            remove.mutate(s._id);
-                        }}
-                      >
-                        Delete
-                      </button>
+                      {canCancel && (
+                        <button
+                          className={btnDanger}
+                          disabled={cancel.isPending}
+                          onClick={() => {
+                            const message =
+                              s.bookingCount === 0
+                                ? "Cancel this showing? There are no paid bookings to refund. This can't be undone."
+                                : `Cancel this showing? ${s.bookingCount} booking${s.bookingCount === 1 ? "" : "s"} will be refunded in full and every customer will be e-mailed. This can't be undone.`;
+                            if (window.confirm(message)) cancel.mutate(s._id);
+                          }}
+                        >
+                          Cancel showing
+                        </button>
+                      )}
+                      {untouched && (
+                        <button
+                          className={btnDanger}
+                          disabled={remove.isPending}
+                          onClick={() => {
+                            if (window.confirm("Delete this showtime?"))
+                              remove.mutate(s._id);
+                          }}
+                        >
+                          Delete
+                        </button>
+                      )}
                     </td>
                   </tr>
                 );

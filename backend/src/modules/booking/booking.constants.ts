@@ -15,3 +15,13 @@ export const CURRENCY = "LKR";
 // When the user clicks "Continue to payment" their hold is extended ONCE so that at least this
 // much time is left to type card details (see prepareCheckoutHolds in holds.ts).
 export const CHECKOUT_MIN_HOLD_MS = 5 * 60 * 1000; // 5 minutes
+
+// THE REFUND POLICY. One row = "if the customer cancels at least `minHoursBefore` hours before the
+// show starts, refund `percent` percent". The first row that fits wins, so list the most generous
+// first. Your choice: a full refund up to 2 hours before the show, nothing after (and after that
+// moment cancelling is simply not offered). Examples of other policies, just by editing this list:
+//   [{ minHoursBefore: 24, percent: 100 }, { minHoursBefore: 2, percent: 50 }]  100% / 50% / none
+export const REFUND_TIERS: readonly {
+  minHoursBefore: number;
+  percent: number;
+}[] = [{ minHoursBefore: 2, percent: 100 }];

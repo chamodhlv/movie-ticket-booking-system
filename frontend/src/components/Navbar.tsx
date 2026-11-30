@@ -46,8 +46,11 @@ export default function Navbar() {
                 </Link>
               )}
               <Link to="/account" className="hover:text-emerald-400">
-                {user.name}
+                My bookings
               </Link>
+              <span className="hidden text-slate-400 sm:inline">
+                {user.name}
+              </span>
               <button
                 onClick={handleLogout}
                 className="text-slate-400 hover:text-red-400"

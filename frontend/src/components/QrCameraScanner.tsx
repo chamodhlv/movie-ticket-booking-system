@@ -140,7 +140,7 @@ export default function QrCameraScanner({
         ref={videoRef}
         muted
         playsInline
-        className="aspect-[4/3] w-full object-cover"
+        className="aspect-4/3 w-full object-cover"
       />
       {/* A square "aim here" frame. Purely decorative: the whole picture is scanned. */}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">

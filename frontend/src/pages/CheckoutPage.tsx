@@ -267,7 +267,9 @@ function PaymentOutcome({
         <p className="mt-2 text-sm text-slate-300">
           {status.refundReason === "seats_unavailable"
             ? "Another customer's payment for one of these seats was confirmed just before yours."
-            : "The amount charged didn't match your order."}{" "}
+            : status.refundReason === "showing_cancelled"
+              ? "The cinema cancelled this showing while you were paying."
+              : "The amount charged didn't match your order."}{" "}
           You have not lost any money: your payment is being refunded in full.
           Banks can take several days to show it.
         </p>
