@@ -23,6 +23,7 @@ import { adminUsersRouter } from "./users.routes";
 import type { Types } from "mongoose";
 import { Booking } from "../booking/booking.model";
 import { cancelShowing } from "../booking/showingCancellation.service";
+import { analyticsRouter } from "../analytics/analytics.routes";
 
 export const adminRouter = Router();
 
@@ -32,6 +33,9 @@ adminRouter.use("/users", adminUsersRouter);
 // Registered ONCE for the whole router, so a route added later can't forget the check.
 // (Staff cannot use these; the "staff" role is for scanning tickets later.)
 adminRouter.use(requireAuth, requireRole("admin"));
+
+// ====================== ANALYTICS (reports for the admin dashboard) ======================
+adminRouter.use("/analytics", analyticsRouter);
 
 // ====================== MOVIES ======================
 // (The list and detail endpoints already exist publicly: GET /api/movies and /api/movies/:id)

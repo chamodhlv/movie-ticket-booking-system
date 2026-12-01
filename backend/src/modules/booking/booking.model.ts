@@ -63,6 +63,17 @@ bookingSchema.index({ showtime: 1 }); // "all bookings of this show"
 // One booking per payment, enforced by the database. If Stripe delivers the same webhook twice
 // (it does that on purpose when it doesn't get an answer in time), the second insert is rejected
 // instead of creating a second booking. "partial" = only applies to bookings that HAVE a payment id.
+
+// Analytics (Part 12) always starts with "bookings made / cancelled between two dates". Without
+// these two indexes MongoDB would read EVERY booking ever made to answer each report.
+bookingSchema.index({ createdAt: 1 });
+bookingSchema.index(
+  { cancelledAt: 1 },
+  { partialFilterExpression: { cancelledAt: { $type: "date" } } },
+);
+// "Bookings in status X, oldest change first": used by the refund sweeper and by the
+// "refunds in progress" number. Cheap, because almost no booking is ever "cancelling".
+bookingSchema.index({ status: 1, updatedAt: 1 });
 bookingSchema.index(
   { paymentIntentId: 1 },
   {
