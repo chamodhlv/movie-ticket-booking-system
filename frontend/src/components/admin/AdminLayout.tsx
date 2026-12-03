@@ -6,6 +6,7 @@ const LINKS = [
   { to: "/admin/halls", label: "Halls & seats" },
   { to: "/admin/showtimes", label: "Showtimes" },
   { to: "/admin/users", label: "Users" },
+  { to: "/admin/analytics", label: "Analytics" },
 ];
 
 // Sidebar + the page for the current /admin/... URL (rendered at <Outlet />).
@@ -16,7 +17,7 @@ export default function AdminLayout() {
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 md:flex-row">
       <aside className="md:w-48 md:shrink-0">
         <h1 className="mb-3 text-lg font-bold">Admin</h1>
-        <nav className="flex gap-2 md:flex-col">
+        <nav className="flex flex-wrap gap-2 md:flex-col md:flex-nowrap">
           {LINKS.map((l) => (
             <NavLink
               key={l.to}

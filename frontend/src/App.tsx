@@ -18,6 +18,13 @@ import CheckoutPage from "./pages/CheckoutPage";
 import TicketPage from "./pages/TicketPage";
 import AdminUsersPage from "./pages/admin/AdminUsersPage";
 import StaffScanPage from "./pages/StaffScanPage";
+import { lazy, Suspense } from "react";
+
+// Loaded only when an admin opens Analytics: the chart library (Recharts) is large, and customers
+// and the rest of the admin area should not have to download it.
+const AdminAnalyticsPage = lazy(
+  () => import("./pages/admin/AdminAnalyticsPage"),
+);
 
 export default function App() {
   return (
@@ -55,6 +62,18 @@ export default function App() {
             <Route path="halls/:id" element={<AdminHallFormPage />} />
             <Route path="showtimes" element={<AdminShowtimesPage />} />
             <Route path="users" element={<AdminUsersPage />} />
+            <Route
+              path="analytics"
+              element={
+                <Suspense
+                  fallback={
+                    <p className="text-slate-400">Loading analytics…</p>
+                  }
+                >
+                  <AdminAnalyticsPage />
+                </Suspense>
+              }
+            />
           </Route>
         </Route>
 

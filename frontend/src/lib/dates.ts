@@ -130,3 +130,21 @@ export function majorToMinor(text: string): number | null {
 
 // 120050 -> "1200.50" (to fill an input)
 export const minorToMajor = (minor: number) => (minor / 100).toFixed(2);
+
+// ---- Plain "YYYY-MM-DD" day arithmetic (used by the analytics date range) ----
+// A day string has no time and no timezone, so we do the maths in UTC where days are always
+// exactly 24 hours long (no daylight-saving surprises).
+const dayMs = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
+export const shiftIsoDate = (iso: string, days: number) =>
+  new Date(dayMs(iso) + days * 86_400_000).toISOString().slice(0, 10);
+// Counting both ends: 2026-11-01 to 2026-11-01 is 1 day.
+export const daysInclusive = (from: string, to: string) =>
+  Math.round((dayMs(to) - dayMs(from)) / 86_400_000) + 1;
+// "Nov 5" for a chart axis. timeZone "UTC" so the day we pass in is the day that is shown.
+const shortDayFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+});
+export const formatShortDay = (iso: string) =>
+  shortDayFormatter.format(new Date(dayMs(iso)));
