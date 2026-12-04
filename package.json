@@ -10,6 +10,7 @@
     "infra:down": "docker compose down",
     "dev:backend": "npm run dev --workspace backend",
     "dev:frontend": "npm run dev --workspace frontend",
-    "dev:worker": "npm run dev:worker --workspace backend"
+    "dev:worker": "npm run dev:worker --workspace backend",
+    "test:backend": "npm test --workspace backend"
   }
 }
