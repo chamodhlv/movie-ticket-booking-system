@@ -38,6 +38,29 @@ export function errorHandler(
     return;
   }
 
+  // Errors from express.json() (body-parser) are the CLIENT's mistake, not ours: broken JSON
+  // (400) or a body over the 100 kb limit (413). They carry a numeric `status` and
+  // `expose: true`, which means "safe to show". We answer with our OWN short message instead of
+  // the library's, so no internal detail can ever leak.
+  if (typeof err === "object" && err !== null) {
+    const { status, expose } = err as { status?: unknown; expose?: unknown };
+    if (
+      typeof status === "number" &&
+      status >= 400 &&
+      status < 500 &&
+      expose === true
+    ) {
+      const message =
+        status === 413
+          ? "Request body too large"
+          : status === 400
+            ? "Invalid request body"
+            : "Bad request";
+      res.status(status).json({ message });
+      return;
+    }
+  }
+
   // Unknown error: log the details, but never leak them to the client.
   logger.error(err);
   res.status(500).json({ message: "Internal server error" });
