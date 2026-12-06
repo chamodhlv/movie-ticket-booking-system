@@ -1,3 +1,53 @@
+# TWO WAYS TO USE THIS FILE
+#
+# 1) Only the databases (what you do while coding; the API and website run on your own computer):
+#      npm run infra:up          starts: mongo, redis
+#
+# 2) The WHOLE application in containers (what a server would run; also a good way to check that
+#    the Docker images work):
+#      npm run docker:up         starts: mongo, redis, api, worker, web  ->  http://localhost:8080
+#
+# How the switch works: api, worker and web belong to the "app" PROFILE. A service in a profile is
+# ignored by a plain `docker compose up`, and only starts when you ask for that profile.
+
+# One shared recipe for the two backend services. `&backend` gives it a name, and `<<: *backend`
+# below copies it into api and worker. The API and the e-mail worker are the SAME program (same
+# image); only the start command differs.
+x-backend: &backend
+  profiles: ["app"]
+  build:
+    # context "." = the project root (the npm workspace lock file is there)
+    context: .
+    dockerfile: backend/Dockerfile
+  image: movie-booking-backend
+  # Your real secrets (Stripe, Resend, JWT...) come from backend/.env on YOUR computer.
+  # They are NOT copied into the image (see .dockerignore): they are handed over at start-up.
+  env_file:
+    - path: ./backend/.env
+      required: false
+  # `environment` WINS over env_file. These are the values that are different inside Docker:
+  # the databases are no longer on "localhost", they are on the containers called mongo and redis.
+  environment:
+    NODE_ENV: production
+    PORT: "5000"
+    # directConnection=true: talk to THIS server only. Without it the driver asks the replica set
+    # for its members, MongoDB answers "localhost:27017" (the name set in rs.initiate above), and
+    # from inside the api container "localhost" is the api container itself. Connection refused.
+    MONGO_URI: mongodb://mongo:27017/movie_booking?directConnection=true
+    REDIS_URL: redis://redis:6379
+    # The ONE address people use: nginx on port 8080.
+    CLIENT_ORIGIN: http://localhost:8080
+    # The worker runs as its own container, so the API must not also run one.
+    EMAIL_WORKER_IN_API: "false"
+    # One reverse proxy (nginx) sits in front of the API. See TRUST_PROXY in backend/src/config/env.ts.
+    TRUST_PROXY: "1"
+  depends_on:
+    mongo:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  restart: unless-stopped
+
 services:
   mongo:
     image: mongo:7
@@ -35,6 +85,51 @@ services:
     command: ["redis-server", "--appendonly", "yes"]
     volumes:
       - redis_data:/data
+    # NEW: lets the api and worker wait until Redis really answers (see depends_on above).
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ---------------------------------------------------------------------------------------------
+  # The application (profile "app")
+  # ---------------------------------------------------------------------------------------------
+  api:
+    <<: *backend
+    # No `ports:` on purpose. Only nginx is reachable from your computer. The API is reachable
+    # from the other containers as http://api:5000, but not directly from the internet.
+    healthcheck:
+      # /health = "is the process alive?". busybox wget is part of the alpine image.
+      test:
+        ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  worker:
+    <<: *backend
+    # Same image, different program: no web server, it only sends the ticket e-mails.
+    command: ["node", "dist/worker.js"]
+
+  web:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        # Read from frontend/.env (npm run docker:up passes --env-file frontend/.env).
+        # `:-` = use an empty text when it is missing, so a plain `npm run infra:up` still works.
+        # (The Dockerfile stops the build with a clear message if the key is empty.)
+        VITE_STRIPE_PUBLISHABLE_KEY: ${VITE_STRIPE_PUBLISHABLE_KEY:-}
+    image: movie-booking-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
 
 volumes:
   mongo_data:

@@ -24,6 +24,10 @@ import { bookingsRouter } from "./modules/booking/bookings.routes";
 // a real port. server.ts is the only file that actually starts the server.
 export const app = express();
 
+// Behind nginx (see docker-compose.yml) Express would see nginx's address for every request.
+// TRUST_PROXY=1 tells it to read the real visitor address from X-Forwarded-For. See env.ts.
+if (env.TRUST_PROXY > 0) app.set("trust proxy", env.TRUST_PROXY);
+
 app.use(helmet());
 // credentials: true is needed later so the browser can send our login cookie.
 app.use(cors({ origin: env.CLIENT_ORIGIN, credentials: true }));

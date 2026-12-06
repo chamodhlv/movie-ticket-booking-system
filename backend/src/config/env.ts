@@ -46,6 +46,17 @@ const schema = z.object({
   // address you signed up to Resend with. After verifying a domain use e.g.
   // "CineBook <tickets@yourdomain.com>".
   EMAIL_FROM: z.string().min(3),
+
+  // HOW MANY reverse proxies (nginx, a cloud load balancer) sit between the internet and this API.
+  //   0 (default): the API is reached directly (npm run dev:backend). req.ip is the real client.
+  //   1: one proxy in front (our nginx container). Express then reads the real client address
+  //      from the X-Forwarded-For header that the proxy adds.
+  // Why it matters: the login rate limit counts requests PER IP. Behind a proxy without this,
+  // every visitor looks like the proxy's IP, so 20 login attempts by ONE person would lock out
+  // EVERYONE. Never set it higher than the real number of proxies: a visitor could then fake
+  // their IP by sending their own X-Forwarded-For header.
+  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+
   // WHERE the ticket e-mail worker runs.
   //   "true" (default): inside the API process, so ONE command (npm run dev:backend) does everything.
   //   "false": the API only QUEUES e-mails and you run the worker as its own process

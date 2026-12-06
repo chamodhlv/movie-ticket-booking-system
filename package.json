@@ -7,6 +7,9 @@
   ],
   "scripts": {
     "infra:up": "docker compose up -d",
+    "docker:up": "docker compose --env-file frontend/.env --profile app up --build -d",
+    "docker:down": "docker compose --profile app down",
+    "docker:logs": "docker compose --profile app logs -f api worker web",
     "infra:down": "docker compose down",
     "dev:backend": "npm run dev --workspace backend",
     "dev:frontend": "npm run dev --workspace frontend",

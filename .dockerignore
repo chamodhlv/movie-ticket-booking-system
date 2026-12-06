@@ -1,0 +1,23 @@
+# Everything listed here is NOT sent to Docker when it builds an image.
+
+# Why it matters: (1) speed, node_modules alone can be hundreds of MB; (2) SAFETY, a real .env
+
+# with your Stripe and Resend keys must never end up inside an image; (3) the image installs its
+
+# own dependencies, a copy from your Windows machine could contain the wrong binaries.
+
+**/node_modules
+**/dist
+**/coverage
+.git
+.github
+**/.env
+**/.env.\*
+!**/.env.example
+**/\*.log
+**/.DS_Store
+
+# Tests are not part of the running application
+
+\*_/_.test.ts
+backend/src/test
