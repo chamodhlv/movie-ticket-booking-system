@@ -6,14 +6,16 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
-    "typecheck": "tsc --noEmit",
     "seed:admin": "tsx src/scripts/seedAdmin.ts",
     "seed:catalog": "tsx src/scripts/seedCatalog.ts",
     "seed:booked": "tsx src/scripts/seedBooked.ts",
     "test:holds": "tsx src/scripts/holdsTest.ts",
     "email:test": "tsx src/scripts/sendTicketEmail.ts",
     "start:worker": "node dist/worker.js",
-    "dev:worker": "tsx watch src/worker.ts"
+    "dev:worker": "tsx watch src/worker.ts",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
+    "test": "vitest run --configLoader runner",
+    "test:watch": "vitest --configLoader runner"
   },
   "keywords": [],
   "author": "",
@@ -50,6 +52,7 @@
     "@types/qrcode": "^1.5.6",
     "pino-pretty": "^13.2.0",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
   }
 }

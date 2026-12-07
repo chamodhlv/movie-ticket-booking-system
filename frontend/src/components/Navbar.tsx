@@ -14,7 +14,7 @@ export default function Navbar() {
     <header className="border-b border-slate-800 bg-slate-900">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
         <Link to="/" className="text-lg font-bold">
-          🎬 CineBook
+          ShowTime
         </Link>
 
         <div className="flex items-center gap-4 text-sm">

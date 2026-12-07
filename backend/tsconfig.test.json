@@ -1,0 +1,7 @@
+{
+  // Same rules as tsconfig.json, but INCLUDES the tests. Used only for type-checking (noEmit).
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noEmit": true },
+  "include": ["src"],
+  "exclude": []
+}

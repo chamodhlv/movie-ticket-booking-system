@@ -27,12 +27,12 @@ import { analyticsRouter } from "../analytics/analytics.routes";
 
 export const adminRouter = Router();
 
-// ====================== USERS (make someone staff) ======================
-adminRouter.use("/users", adminUsersRouter);
-
 // Registered ONCE for the whole router, so a route added later can't forget the check.
 // (Staff cannot use these; the "staff" role is for scanning tickets later.)
 adminRouter.use(requireAuth, requireRole("admin"));
+
+// ====================== USERS (make someone staff) ======================
+adminRouter.use("/users", adminUsersRouter);
 
 // ====================== ANALYTICS (reports for the admin dashboard) ======================
 adminRouter.use("/analytics", analyticsRouter);

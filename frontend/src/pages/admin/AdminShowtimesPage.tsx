@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   cancelShowtime,
@@ -102,7 +102,15 @@ export default function AdminShowtimesPage() {
     },
   });
 
-  const now = Date.now();
+  // "now" lives in STATE instead of being read with Date.now() while rendering. Reading the
+  // clock during render is an impure call (a different answer on every render), which React's
+  // lint rule react-hooks/purity rejects. The interval refreshes it once a minute, so a
+  // showtime that starts while this page is open still flips to "started".
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(timer);
+  }, []);
 
   return (
     <div className="space-y-4">
