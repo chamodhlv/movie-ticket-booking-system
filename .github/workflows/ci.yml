@@ -28,9 +28,9 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-env:
-  # Keep in sync with ARG NODE_VERSION in backend/Dockerfile and frontend/Dockerfile.
-  NODE_VERSION: "22"
+# One place decides the Node version: the file .nvmrc in the project root (it says 22).
+# Your computer (nvm), the Dockerfiles (ARG NODE_VERSION) and this CI should all match it.
+node-version-file: .nvmrc
 
 jobs:
   # ---------------------------------------------------------------------------------------------
