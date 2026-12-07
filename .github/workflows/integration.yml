@@ -19,10 +19,6 @@ concurrency:
   group: integration-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# One place decides the Node version: the file .nvmrc in the project root (it says 22).
-# Your computer (nvm), the Dockerfiles (ARG NODE_VERSION) and this CI should all match it.
-node-version-file: .nvmrc
-
 jobs:
   integration:
     name: Backend integration tests (real MongoDB + Redis)
@@ -43,7 +39,7 @@ jobs:
       - uses: actions/setup-node@v7
         if: steps.check.outputs.run == 'true'
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
           cache: npm
 
       # We start the databases from OUR docker-compose.yml, the same file you use on your computer
