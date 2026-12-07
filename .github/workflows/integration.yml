@@ -1,0 +1,67 @@
+# Integration tests: the backend tests that need REAL MongoDB (as a replica set, for
+# transactions) and REAL Redis. They are a separate workflow so the quick checks in ci.yml stay
+# quick, and so this file can sit in the repository BEFORE the integration tests exist: while
+# backend/vitest.int.config.ts is missing, the job just prints a notice and finishes green.
+
+name: Integration tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: integration-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_VERSION: "22"
+
+jobs:
+  integration:
+    name: Backend integration tests (real MongoDB + Redis)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Are there integration tests yet?
+        id: check
+        run: |
+          if [ -f backend/vitest.int.config.ts ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::backend/vitest.int.config.ts does not exist yet, so the integration tests are skipped."
+          fi
+
+      - uses: actions/setup-node@v7
+        if: steps.check.outputs.run == 'true'
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      # We start the databases from OUR docker-compose.yml, the same file you use on your computer
+      # (npm run infra:up). That file already knows how to start MongoDB as a replica set and wait
+      # for it. `--wait` returns only when the healthchecks of both services say "healthy".
+      # The tests then find them on localhost:27017 and localhost:6379, as they do on your PC.
+      - name: Start MongoDB (replica set) and Redis
+        if: steps.check.outputs.run == 'true'
+        run: docker compose up -d --wait --wait-timeout 120 mongo redis
+
+      - name: Install
+        if: steps.check.outputs.run == 'true'
+        run: npm ci
+
+      - name: Integration tests
+        if: steps.check.outputs.run == 'true'
+        run: npm run test:int --workspace backend
+
+      # If something failed, the database logs often explain why. Shown only on failure.
+      - name: Database logs
+        if: failure() && steps.check.outputs.run == 'true'
+        run: docker compose logs mongo redis

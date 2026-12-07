@@ -1,0 +1,173 @@
+# CI = Continuous Integration: on every pull request and every push to main, GitHub starts a
+# fresh Linux machine, installs the project and runs the checks below. A red cross on a pull
+# request means "do not merge this yet". (Branch protection, step 14C, makes that a hard rule.)
+#
+# On pushes to main (and on version tags like v1.0.0) the last job also PUBLISHES the Docker
+# images to GitHub Container Registry (ghcr.io).
+
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+  # Adds a "Run workflow" button on the Actions tab, handy to re-run without a new commit.
+  workflow_dispatch:
+
+# LEAST PRIVILEGE: the token this workflow receives can only READ the repository. The one job
+# that needs more (publishing images) asks for it by itself below.
+permissions:
+  contents: read
+
+# If you push twice quickly, the older run of a PULL REQUEST is cancelled (it would be outdated).
+# Runs on main are never cancelled: stopping one halfway through publishing could leave a
+# half-pushed image.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Keep in sync with ARG NODE_VERSION in backend/Dockerfile and frontend/Dockerfile.
+  NODE_VERSION: "22"
+
+jobs:
+  # ---------------------------------------------------------------------------------------------
+  backend:
+    name: Backend (typecheck, unit tests, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          # Keeps npm's download cache between runs, keyed on package-lock.json. Installs are
+          # then much faster when your dependencies did not change.
+          cache: npm
+
+      # `npm ci` installs EXACTLY what package-lock.json says, and fails if package.json and the
+      # lock file disagree. That is what you want on a build machine ("npm install" may change
+      # versions).
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck --workspace backend
+
+      - name: Unit tests
+        run: npm test --workspace backend
+
+      - name: Build
+        run: npm run build --workspace backend
+
+  # ---------------------------------------------------------------------------------------------
+  frontend:
+    name: Frontend (lint, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint --workspace frontend
+
+      # `npm run build` runs the TypeScript compiler and then Vite. No Stripe key is needed to
+      # CHECK that the site builds (the real key is only baked into the published image below).
+      - name: Build
+        run: npm run build --workspace frontend
+
+  # ---------------------------------------------------------------------------------------------
+  # Builds BOTH Docker images. On a pull request it only builds them (proving they still build).
+  # On main and on version tags it also pushes them to ghcr.io.
+  images:
+    name: Docker image (${{ matrix.image }})
+    # Only after the checks above are green: never publish an image of code that fails its tests.
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write # lets the built-in GITHUB_TOKEN push to ghcr.io
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [backend, frontend]
+    env:
+      # Pull requests never publish (a pull request from a fork must not push to your registry).
+      PUBLISH: ${{ github.event_name != 'pull_request' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # The frontend image bakes the Stripe PUBLISHABLE key into the website's JavaScript at build
+      # time (see frontend/Dockerfile). The key is public by design, so it is stored as a
+      # repository VARIABLE (Settings > Secrets and variables > Actions > Variables), not a secret.
+      - name: Choose the Stripe publishable key (frontend only)
+        id: stripe
+        if: matrix.image == 'frontend'
+        env:
+          STRIPE_KEY: ${{ vars.VITE_STRIPE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$STRIPE_KEY" ]; then
+            if [ "$PUBLISH" = "true" ]; then
+              echo "::error::The repository variable VITE_STRIPE_PUBLISHABLE_KEY is not set. A published website image without it would have a broken checkout. Add it under Settings > Secrets and variables > Actions > Variables."
+              exit 1
+            fi
+            # A pull request only proves that the image builds, so a placeholder is fine there.
+            STRIPE_KEY="pk_test_placeholder_for_pull_request_builds"
+          fi
+          echo "key=$STRIPE_KEY" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GitHub Container Registry
+        if: env.PUBLISH == 'true'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Works out the image NAME, the TAGS and the LABELS for this run.
+      - name: Image name and tags
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          # ghcr.io/<owner>/<repository>/backend   (the action lowercases it: registries require that)
+          images: ghcr.io/${{ github.repository }}/${{ matrix.image }}
+          # We decide ourselves when "latest" exists (the action would also add it for version tags).
+          flavor: |
+            latest=false
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+          # What you get:
+          #   push to main      ->  :latest  and  :sha-1a2b3c4
+          #   tag v1.4.2        ->  :1.4.2   and  :1.4   (and :sha-...)
+          # The labels it adds include org.opencontainers.image.source (this repository), which is
+          # what links the package to your repository on GitHub.
+
+      - name: Build${{ env.PUBLISH == 'true' && ' and push' || '' }}
+        uses: docker/build-push-action@v7
+        with:
+          # The project root, because the lock file of the npm workspace lives there.
+          context: .
+          file: ${{ matrix.image }}/Dockerfile
+          push: ${{ env.PUBLISH == 'true' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: ${{ matrix.image == 'frontend' && format('VITE_STRIPE_PUBLISHABLE_KEY={0}', steps.stripe.outputs.key) || '' }}
+          # GitHub's own cache keeps the Docker layers between runs (the same trick as the layer
+          # cache on your computer): unchanged steps are not rebuilt.
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+          # Without this, the registry page also lists extra "unknown/unknown" entries for the
+          # attestation data. Not needed here, it only confuses.
+          provenance: false
