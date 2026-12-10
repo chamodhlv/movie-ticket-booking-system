@@ -13,10 +13,10 @@ export function StatCard({
   hint?: string;
 }) {
   return (
-    <div className="rounded-2xl bg-slate-900 p-4">
-      <p className="text-xs uppercase tracking-wide text-slate-500">{label}</p>
-      <p className="mt-1 text-2xl font-bold">{value}</p>
-      {hint && <p className="mt-1 text-xs text-slate-400">{hint}</p>}
+    <div className="rounded-2xl border border-white/[0.08] bg-[#121216] p-4">
+      <p className="text-xs uppercase tracking-wide text-zinc-500">{label}</p>
+      <p className="mt-1 text-2xl font-bold text-[#E4E4E7]">{value}</p>
+      {hint && <p className="mt-1 text-xs text-zinc-400">{hint}</p>}
     </div>
   );
 }
@@ -38,13 +38,13 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-2xl bg-slate-900 p-4 sm:p-5">
-      <h2 className="text-lg font-semibold">{title}</h2>
-      <p className="mb-4 text-xs text-slate-400">{note}</p>
+    <section className="rounded-2xl border border-white/[0.08] bg-[#121216] p-4 sm:p-5">
+      <h2 className="text-lg font-semibold text-[#E4E4E7]">{title}</h2>
+      <p className="mb-4 text-xs text-zinc-400">{note}</p>
       {error ? (
         <ErrorBanner message={getErrorMessage(error)} />
       ) : isLoading ? (
-        <p className="py-10 text-center text-sm text-slate-500">Loading…</p>
+        <p className="py-10 text-center text-sm text-zinc-500">Loading…</p>
       ) : (
         children
       )}
@@ -53,5 +53,5 @@ export function Section({
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <p className="py-10 text-center text-sm text-slate-500">{children}</p>;
+  return <p className="py-10 text-center text-sm text-zinc-500">{children}</p>;
 }

@@ -5,17 +5,17 @@ import type { Prices } from "../types/catalog";
 
 // Colour of an AVAILABLE seat, by seat type (same colours as the admin editor).
 const TYPE_STYLE: Record<SeatType, { cls: string; label: string }> = {
-  standard: { cls: "bg-slate-500 text-white", label: "Standard" },
-  premium: { cls: "bg-amber-500 text-slate-900", label: "Premium" },
+  standard: { cls: "bg-zinc-600 text-white", label: "Standard" },
+  premium: { cls: "bg-[#F5C518] text-[#0B0B0D]", label: "Premium" },
   vip: { cls: "bg-purple-500 text-white", label: "VIP" },
-  wheelchair: { cls: "bg-sky-500 text-slate-900", label: "Wheelchair" },
+  wheelchair: { cls: "bg-[#38BDF8] text-[#0B0B0D]", label: "Wheelchair" },
 };
 
 // Look of a seat that is NOT simply available. These override the type colour.
 const STATUS_CLASS: Record<Exclude<SeatStatus, "available">, string> = {
   mine: "bg-emerald-500 text-white ring-2 ring-emerald-300",
-  held: "border border-dashed border-orange-500/70 bg-slate-800 text-slate-500",
-  booked: "bg-slate-800 text-slate-600 opacity-50",
+  held: "border border-dashed border-amber-500/70 bg-[#1A1A20] text-zinc-500",
+  booked: "bg-[#18181D] text-zinc-600 opacity-50",
 };
 
 const SEAT_PX = 32; // width of a seat column
@@ -52,13 +52,13 @@ export default function SeatMap({
       {/* Wide halls scroll sideways on small screens instead of squeezing the seats */}
       <div className="overflow-x-auto pb-2">
         <div className="mx-auto w-max px-2">
-          <div className="mb-6 rounded-b-3xl bg-slate-700 py-1 text-center text-xs tracking-widest text-slate-300">
+          <div className="mb-6 rounded-b-3xl border-t-2 border-[#E4E4E7]/60 bg-gradient-to-b from-white/15 to-white/[0.02] py-1.5 text-center text-xs tracking-[0.25em] text-zinc-300">
             SCREEN
           </div>
 
           {layout.rows.map((row) => (
             <div key={row.label} className="mb-1.5 flex items-center gap-2">
-              <span className="w-6 shrink-0 text-center text-xs text-slate-500">
+              <span className="w-6 shrink-0 text-center text-xs text-zinc-500">
                 {row.label}
               </span>
               <div
@@ -104,7 +104,7 @@ export default function SeatMap({
                   );
                 })}
               </div>
-              <span className="w-6 shrink-0 text-center text-xs text-slate-500">
+              <span className="w-6 shrink-0 text-center text-xs text-zinc-500">
                 {row.label}
               </span>
             </div>
@@ -127,7 +127,7 @@ function Legend({ layout }: { layout: ApiLayout }) {
     </span>
   );
   return (
-    <div className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-slate-400">
+    <div className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-zinc-400">
       {(Object.keys(TYPE_STYLE) as SeatType[])
         .filter((t) => types.has(t))
         .map((t) => item(TYPE_STYLE[t].cls, TYPE_STYLE[t].label))}

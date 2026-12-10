@@ -78,7 +78,7 @@ export default function SeatSelectionPage() {
   }, [expiresAt, clockOffset, id, queryClient]);
 
   if (detail.isLoading || seats.isLoading)
-    return <p className="p-6 text-slate-400">Loading seats…</p>;
+    return <p className="p-6 text-zinc-400">Loading seats…</p>;
   if (detail.isError || !detail.data)
     return <p className="p-6 text-red-400">Couldn't load this showtime.</p>;
   if (seats.isError || !state)
@@ -165,24 +165,24 @@ export default function SeatSelectionPage() {
     <main className="mx-auto max-w-6xl px-4 py-6">
       <Link
         to={`/movies/${movie._id}`}
-        className="text-sm text-slate-400 hover:text-emerald-400"
+        className="text-sm text-zinc-400 transition-colors hover:text-[#F5C518]"
       >
         ← {movie.title}
       </Link>
-      <h1 className="mt-1 text-2xl font-bold">{movie.title}</h1>
-      <p className="text-sm text-slate-400">
+      <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#E4E4E7]">{movie.title}</h1>
+      <p className="text-sm text-zinc-400">
         {cinema.name} · {hall.name} · {formatDayLabel(showtime.startTime)},{" "}
         {formatTime(showtime.startTime)} · {showtime.format} ·{" "}
         {showtime.language}
       </p>
 
       {!user && (
-        <p className="mt-4 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-300">
+        <p className="mt-4 rounded-lg border border-white/10 bg-[#121216] px-3 py-2 text-sm text-zinc-300">
           You're browsing as a visitor.{" "}
           <Link
             to="/login"
             state={{ from: location }}
-            className="text-emerald-400 hover:underline"
+            className="font-medium text-[#F5C518] hover:underline"
           >
             Log in
           </Link>{" "}
@@ -208,7 +208,7 @@ export default function SeatSelectionPage() {
       )}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_300px]">
-        <div className="rounded-2xl bg-slate-900 p-4">
+        <div className="rounded-2xl border border-white/[0.08] bg-[#121216] p-4">
           <SeatMap
             layout={hall.seatLayout}
             statuses={statuses}
@@ -220,18 +220,18 @@ export default function SeatSelectionPage() {
         </div>
 
         {/* Summary: sticks to the screen while you scroll a tall seat map */}
-        <aside className="h-fit rounded-2xl bg-slate-900 p-4 lg:sticky lg:top-4">
-          <h2 className="mb-3 font-semibold">Your seats</h2>
+        <aside className="h-fit rounded-2xl border border-white/[0.08] bg-[#121216] p-4 lg:sticky lg:top-20">
+          <h2 className="mb-3 font-semibold text-[#E4E4E7]">Your seats</h2>
 
           {mine.length === 0 ? (
-            <p className="text-sm text-slate-400">
+            <p className="text-sm text-zinc-400">
               Click a seat to hold it. You can hold up to{" "}
               {MAX_SEATS_PER_BOOKING}.
             </p>
           ) : (
             <>
               {holdUntil !== null && (
-                <p className="mb-3 text-sm text-slate-400">
+                <p className="mb-3 text-sm text-zinc-400">
                   Held for you:{" "}
                   <HoldCountdown expiresAt={holdUntil} now={now} />
                 </p>
@@ -243,7 +243,7 @@ export default function SeatSelectionPage() {
                     <li key={seatId} className="flex justify-between">
                       <span>
                         {seatId}{" "}
-                        <span className="text-slate-500 capitalize">
+                        <span className="text-zinc-500 capitalize">
                           {type}
                         </span>
                       </span>
@@ -252,11 +252,11 @@ export default function SeatSelectionPage() {
                   );
                 })}
               </ul>
-              <p className="mb-1 flex justify-between border-t border-slate-800 pt-3 font-semibold">
+              <p className="mb-1 flex justify-between border-t border-white/10 pt-3 font-semibold">
                 <span>Total</span>
-                <span>{formatMoney(total)}</span>
+                <span className="text-[#F5C518]">{formatMoney(total)}</span>
               </p>
-              <p className="mb-4 text-xs text-slate-500">
+              <p className="mb-4 text-xs text-zinc-500">
                 {mine.length} / {MAX_SEATS_PER_BOOKING} seats. The final price
                 is calculated again on the server at checkout.
               </p>
@@ -264,7 +264,7 @@ export default function SeatSelectionPage() {
                 <button
                   onClick={() => navigate(`/checkout/${id}`)}
                   disabled={!!closedReason}
-                  className="w-full rounded-lg bg-emerald-600 py-2 text-sm font-medium hover:bg-emerald-500 disabled:opacity-50"
+                  className="w-full rounded-lg bg-[#F5C518] py-2.5 text-sm font-semibold text-[#0B0B0D] transition hover:bg-[#E0B20F] disabled:opacity-50"
                 >
                   Continue to payment
                 </button>

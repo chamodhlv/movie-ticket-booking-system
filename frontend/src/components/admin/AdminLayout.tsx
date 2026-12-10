@@ -25,7 +25,7 @@ export default function AdminLayout() {
               // NavLink gives us `isActive`, so the current section is highlighted.
               // It also stays active on nested URLs such as /admin/movies/new.
               className={({ isActive }) =>
-                `rounded-lg px-3 py-2 text-sm ${isActive ? "bg-emerald-600 text-white" : "text-slate-300 hover:bg-slate-800"}`
+                `rounded-lg px-3 py-2 text-sm transition ${isActive ? "bg-[#F5C518] font-semibold text-[#0B0B0D]" : "text-zinc-300 hover:bg-white/[0.06] hover:text-white"}`
               }
             >
               {l.label}

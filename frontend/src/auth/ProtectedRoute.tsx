@@ -12,7 +12,7 @@ export default function ProtectedRoute({ roles }: { roles?: Role[] }) {
   // Wait for the first "who am I?" answer. Without this, a logged-in user who
   // refreshes the page would be bounced to /login for a split second, because
   // `user` is null until /me responds.
-  if (isLoading) return <p className="p-6 text-slate-400">Loading…</p>;
+  if (isLoading) return <p className="p-6 text-zinc-400">Loading…</p>;
 
   // Not logged in: go to login, remembering where they wanted to go.
   if (!user) return <Navigate to="/login" replace state={{ from: location }} />;

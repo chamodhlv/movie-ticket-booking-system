@@ -32,7 +32,7 @@ export default function AdminMovieFormPage() {
     enabled: !!id, // when creating there is nothing to load
   });
 
-  if (id && isLoading) return <p className="text-slate-400">Loading…</p>;
+  if (id && isLoading) return <p className="text-zinc-400">Loading…</p>;
   if (id && error) return <ErrorBanner message={getErrorMessage(error)} />;
   return <MovieForm movie={data} />;
 }
@@ -184,8 +184,8 @@ function MovieForm({ movie }: { movie?: Movie }) {
 
         {/* Live poster preview: the browser tries to load whatever URL is typed */}
         <div>
-          <p className="mb-1 text-sm text-slate-300">Poster preview</p>
-          <div className="aspect-[2/3] overflow-hidden rounded-xl bg-slate-900">
+          <p className="mb-1 text-sm text-zinc-300">Poster preview</p>
+          <div className="aspect-[2/3] overflow-hidden rounded-xl border border-white/[0.08] bg-[#121216]">
             {posterUrl.trim() && !posterBroken ? (
               <img
                 src={posterUrl.trim()}
@@ -194,7 +194,7 @@ function MovieForm({ movie }: { movie?: Movie }) {
                 onError={() => setPosterBroken(true)}
               />
             ) : (
-              <div className="flex h-full items-center justify-center p-3 text-center text-xs text-slate-500">
+              <div className="flex h-full items-center justify-center p-3 text-center text-xs text-zinc-500">
                 {posterBroken
                   ? "This URL isn't an image the browser can load"
                   : "Paste a poster URL"}

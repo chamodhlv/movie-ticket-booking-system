@@ -58,7 +58,7 @@ function Detail({
 }) {
   return (
     <div>
-      <dt className="text-xs uppercase tracking-wide text-slate-500">
+      <dt className="text-xs uppercase tracking-wide text-zinc-500">
         {label}
       </dt>
       <dd className="mt-0.5 font-medium">{children}</dd>
@@ -87,7 +87,7 @@ export default function TicketPage() {
   });
 
   if (query.isLoading)
-    return <p className="p-6 text-slate-400">Loading your ticket…</p>;
+    return <p className="p-6 text-zinc-400">Loading your ticket…</p>;
 
   if (query.isError || !query.data)
     return (
@@ -113,7 +113,7 @@ export default function TicketPage() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
-      <Link to="/" className="text-sm text-slate-400 hover:text-emerald-400">
+      <Link to="/" className="text-sm text-zinc-400 transition-colors hover:text-[#F5C518]">
         ← Back to movies
       </Link>
 
@@ -123,10 +123,10 @@ export default function TicketPage() {
 
       {/* The ticket: details on the left, QR on the right. On a phone they stack, and the dashed
           line (a "tear-off" edge) switches from horizontal to vertical. */}
-      <article className="mt-4 overflow-hidden rounded-2xl bg-slate-900 md:flex">
+      <article className="mt-4 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#121216] md:flex">
         <div className="flex-1 p-6">
-          <h1 className="text-2xl font-bold">{movie.title}</h1>
-          <p className="text-sm text-slate-400">
+          <h1 className="text-2xl font-bold tracking-tight text-[#E4E4E7]">{movie.title}</h1>
+          <p className="text-sm text-zinc-400">
             {movie.certificate} · {movie.durationMinutes} min ·{" "}
             {showtime.format} · {showtime.language}
           </p>
@@ -136,19 +136,19 @@ export default function TicketPage() {
             <Detail label="Time">{formatTime(showtime.startTime)}</Detail>
             <Detail label="Cinema">
               {cinema.name}
-              <span className="block text-xs font-normal text-slate-400">
+              <span className="block text-xs font-normal text-zinc-400">
                 {cinema.address}, {cinema.city}
               </span>
             </Detail>
             <Detail label="Hall">{hall.name}</Detail>
             <Detail label="Seats">{seats.join(", ")}</Detail>
             <Detail label="Total paid">
-              {formatMoney(booking.totalAmount)}
+              <span className="text-[#F5C518]">{formatMoney(booking.totalAmount)}</span>
             </Detail>
           </dl>
         </div>
 
-        <div className="flex flex-col items-center justify-center border-t border-dashed border-slate-700 p-6 md:w-72 md:border-l md:border-t-0">
+        <div className="flex flex-col items-center justify-center border-t border-dashed border-white/15 p-6 md:w-72 md:border-l md:border-t-0">
           {ticket ? (
             // The QR code is a data: URL, so it is part of the page: no extra request, and it
             // still shows if the network drops right when you arrive at the cinema.
@@ -158,21 +158,21 @@ export default function TicketPage() {
               className="h-56 w-56 rounded-lg bg-white p-1"
             />
           ) : (
-            <p className="py-10 text-center text-sm text-slate-500">
+            <p className="py-10 text-center text-sm text-zinc-500">
               No QR code for this ticket.
             </p>
           )}
-          <p className="mt-3 text-xs text-slate-500">Booking reference</p>
-          <p className="font-mono text-lg font-semibold tracking-wider">
+          <p className="mt-3 text-xs text-zinc-500">Booking reference</p>
+          <p className="font-mono text-lg font-semibold tracking-wider text-[#E4E4E7]">
             {booking.reference}
           </p>
           {ticket && (
             // For when the QR code won't scan (cracked screen, dirty camera): staff type this.
             <>
-              <p className="mt-3 text-xs text-slate-500">
+              <p className="mt-3 text-xs text-zinc-500">
                 Backup code (if the QR won't scan)
               </p>
-              <p className="font-mono text-lg font-semibold tracking-widest text-emerald-300">
+              <p className="font-mono text-lg font-semibold tracking-widest text-[#F5C518]">
                 {ticket.manualCode}
               </p>
             </>
@@ -186,7 +186,7 @@ export default function TicketPage() {
       )}
 
       {ticket && (
-        <p className="mt-4 text-xs text-slate-500">
+        <p className="mt-4 text-xs text-zinc-500">
           Don't share this QR code or post it online: whoever is scanned first
           gets in.
         </p>

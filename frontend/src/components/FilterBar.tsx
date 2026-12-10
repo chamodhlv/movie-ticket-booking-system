@@ -17,11 +17,13 @@ type SelectProps = {
 function FilterSelect({ label, value, options, onChange }: SelectProps) {
   return (
     <label className="text-sm">
-      <span className="mb-1 block text-slate-400">{label}</span>
+      <span className="mb-1.5 block text-xs font-medium text-zinc-400">
+        {label}
+      </span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-slate-100"
+        className="w-full rounded-lg border border-white/10 bg-[#1A1A20] px-3 py-2 text-sm text-[#E4E4E7] outline-none transition focus:border-[#F5C518]"
       >
         <option value="">All</option>
         {options.map((o) => (
@@ -48,10 +50,14 @@ export default function FilterBar() {
   const hasFilters = FILTER_KEYS.some((k) => filters[k]);
 
   const dayButton = (active: boolean) =>
-    `shrink-0 rounded-lg px-3 py-2 text-sm ${active ? "bg-emerald-600 text-white" : "bg-slate-800 text-slate-300 hover:bg-slate-700"}`;
+    `shrink-0 rounded-lg px-3.5 py-2 text-xs font-medium transition ${
+      active
+        ? "bg-[#F5C518] font-semibold text-[#0B0B0D]"
+        : "border border-white/[0.06] bg-[#1A1A20] text-zinc-300 hover:bg-white/[0.08] hover:text-white"
+    }`;
 
   return (
-    <section className="space-y-4 rounded-2xl bg-slate-900 p-4">
+    <section className="space-y-4 rounded-2xl border border-white/[0.08] bg-[#121216] p-4">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <FilterSelect
           label="City"
@@ -95,7 +101,7 @@ export default function FilterBar() {
       {hasFilters && (
         <button
           onClick={clearFilters}
-          className="text-sm text-slate-400 hover:text-red-400"
+          className="text-xs font-medium text-zinc-400 transition hover:text-[#F5C518]"
         >
           Clear all filters
         </button>

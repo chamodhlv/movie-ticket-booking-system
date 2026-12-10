@@ -71,7 +71,7 @@ export default function PaymentForm({
       <button
         type="submit"
         disabled={!stripe || !elements || busy || disabled}
-        className="w-full rounded-lg bg-emerald-600 py-3 font-medium hover:bg-emerald-500 disabled:opacity-50"
+        className="w-full rounded-lg bg-[#F5C518] py-3 font-semibold text-[#0B0B0D] transition hover:bg-[#E0B20F] disabled:opacity-50"
       >
         {busy ? "Processing…" : `Pay ${amountLabel}`}
       </button>

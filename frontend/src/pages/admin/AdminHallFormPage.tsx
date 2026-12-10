@@ -40,7 +40,7 @@ export default function AdminHallFormPage() {
     enabled: !!id,
   });
 
-  if (id && isLoading) return <p className="text-slate-400">Loading…</p>;
+  if (id && isLoading) return <p className="text-zinc-400">Loading…</p>;
   if (id && error) return <ErrorBanner message={getErrorMessage(error)} />;
   return <HallForm hall={data} />;
 }
@@ -138,7 +138,7 @@ function HallForm({ hall }: { hall?: HallDetail }) {
         </div>
 
         <fieldset>
-          <legend className="mb-1 text-sm text-slate-300">
+          <legend className="mb-1 text-sm text-zinc-300">
             Formats this hall can show
           </legend>
           <div className="flex flex-wrap gap-4">

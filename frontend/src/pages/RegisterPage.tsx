@@ -30,10 +30,10 @@ export default function RegisterPage() {
 
   return (
     <main className="mx-auto max-w-sm px-4 py-16">
-      <h1 className="mb-6 text-2xl font-bold">Create account</h1>
+      <h1 className="mb-6 text-2xl font-bold tracking-tight text-[#E4E4E7]">Create account</h1>
       <form
         onSubmit={handleSubmit}
-        className="space-y-4 rounded-2xl bg-slate-900 p-6"
+        className="space-y-4 rounded-2xl border border-white/[0.08] bg-[#121216] p-6"
       >
         <TextField
           id="name"
@@ -69,14 +69,14 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-lg bg-emerald-600 py-2 font-medium hover:bg-emerald-500 disabled:opacity-50"
+          className="w-full rounded-lg bg-[#F5C518] py-2.5 text-sm font-semibold text-[#0B0B0D] transition hover:bg-[#E0B20F] disabled:opacity-50"
         >
           {submitting ? "Creating…" : "Sign up"}
         </button>
       </form>
-      <p className="mt-4 text-center text-sm text-slate-400">
+      <p className="mt-4 text-center text-sm text-zinc-400">
         Already registered?{" "}
-        <Link to="/login" className="text-emerald-400 hover:underline">
+        <Link to="/login" className="text-[#F5C518] hover:underline">
           Log in
         </Link>
       </p>

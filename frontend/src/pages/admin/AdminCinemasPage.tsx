@@ -72,9 +72,9 @@ export default function AdminCinemasPage() {
         />
       )}
 
-      <div className="overflow-x-auto rounded-2xl bg-slate-900">
+      <div className="overflow-x-auto rounded-2xl border border-white/[0.08] bg-[#121216]">
         <table className="w-full text-left text-sm">
-          <thead className="text-slate-400">
+          <thead className="text-zinc-400">
             <tr>
               <th className="p-3">Name</th>
               <th className="p-3">City</th>
@@ -86,20 +86,20 @@ export default function AdminCinemasPage() {
           <tbody>
             {isLoading && (
               <tr>
-                <td colSpan={5} className="p-4 text-slate-400">
+                <td colSpan={5} className="p-4 text-zinc-400">
                   Loading…
                 </td>
               </tr>
             )}
             {!isLoading && cinemas.length === 0 && (
               <tr>
-                <td colSpan={5} className="p-4 text-slate-400">
+                <td colSpan={5} className="p-4 text-zinc-400">
                   No cinemas yet.
                 </td>
               </tr>
             )}
             {cinemas.map((c) => (
-              <tr key={c._id} className="border-t border-slate-800">
+              <tr key={c._id} className="border-t border-white/[0.06]">
                 <td className="p-3 font-medium">{c.name}</td>
                 <td className="p-3">{c.city}</td>
                 <td className="p-3">{c.address || "—"}</td>

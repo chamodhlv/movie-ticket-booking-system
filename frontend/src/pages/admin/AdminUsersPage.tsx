@@ -17,8 +17,8 @@ import { useDebounced } from "../../hooks/useDebounced";
 import type { AdminUser } from "../../types/admin";
 
 const ROLE_BADGE: Record<AdminUser["role"], string> = {
-  customer: "bg-slate-800 text-slate-300",
-  staff: "bg-emerald-950 text-emerald-300",
+  customer: "bg-white/[0.06] text-zinc-300",
+  staff: "bg-[#38BDF8]/15 text-[#38BDF8] border border-[#38BDF8]/30",
   admin: "bg-amber-950 text-amber-200",
 };
 
@@ -64,7 +64,7 @@ export default function AdminUsersPage() {
     <div className="space-y-4">
       <div>
         <h2 className="text-xl font-bold">Users</h2>
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-zinc-400">
           Make someone door staff so they can scan tickets. The change works
           straight away on the server; the person only needs to reload the site
           to see the "Scan tickets" link.
@@ -80,16 +80,16 @@ export default function AdminUsersPage() {
         }}
         placeholder="Search by name or e-mail"
         aria-label="Search users"
-        className="w-full max-w-sm rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-slate-100 outline-none focus:border-emerald-500"
+        className="w-full max-w-sm rounded-lg border border-white/10 bg-[#1A1A20] px-3 py-2 text-sm text-[#E4E4E7] outline-none transition focus:border-[#F5C518]"
       />
 
       <ErrorBanner
         message={actionError ?? (error ? getErrorMessage(error) : null)}
       />
 
-      <div className="overflow-x-auto rounded-2xl bg-slate-900">
+      <div className="overflow-x-auto rounded-2xl border border-white/[0.08] bg-[#121216]">
         <table className="w-full text-left text-sm">
-          <thead className="text-slate-400">
+          <thead className="text-zinc-400">
             <tr>
               <th className="p-3">Name</th>
               <th className="p-3">E-mail</th>
@@ -100,20 +100,20 @@ export default function AdminUsersPage() {
           <tbody>
             {isLoading && (
               <tr>
-                <td colSpan={4} className="p-4 text-slate-400">
+                <td colSpan={4} className="p-4 text-zinc-400">
                   Loading…
                 </td>
               </tr>
             )}
             {data && data.users.length === 0 && (
               <tr>
-                <td colSpan={4} className="p-4 text-slate-400">
+                <td colSpan={4} className="p-4 text-zinc-400">
                   No users found.
                 </td>
               </tr>
             )}
             {data?.users.map((u) => (
-              <tr key={u.id} className="border-t border-slate-800">
+              <tr key={u.id} className="border-t border-white/[0.06]">
                 <td className="p-3 font-medium">{u.name}</td>
                 <td className="p-3">{u.email}</td>
                 <td className="p-3">
@@ -159,7 +159,7 @@ export default function AdminUsersPage() {
           >
             Previous
           </button>
-          <span className="text-slate-400">
+          <span className="text-zinc-400">
             Page {page} of {totalPages} · {data.total} users
           </span>
           <button

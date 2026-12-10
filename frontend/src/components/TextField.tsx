@@ -6,12 +6,12 @@ type Props = InputHTMLAttributes<HTMLInputElement> & { label: string };
 export default function TextField({ label, id, ...rest }: Props) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-sm text-slate-300">
+      <label htmlFor={id} className="mb-1.5 block text-xs font-medium text-zinc-300">
         {label}
       </label>
       <input
         id={id}
-        className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-slate-100 outline-none focus:border-emerald-500"
+        className="w-full rounded-lg border border-white/10 bg-[#1A1A20] px-3 py-2 text-sm text-[#E4E4E7] outline-none transition focus:border-[#F5C518]"
         {...rest}
       />
     </div>

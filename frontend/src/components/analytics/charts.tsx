@@ -23,18 +23,18 @@ import { Empty } from "./ui";
 // One palette for every chart. Recharts draws SVG, which Tailwind classes can't style, so the
 // colors live here as plain values (they match the emerald / slate theme of the site).
 const COLOR = {
-  net: "#10b981", // emerald: money kept
-  tickets: "#38bdf8", // sky
+  net: "#F5C518", // cinema gold: net revenue
+  tickets: "#38BDF8", // tertiary sky blue
   refunded: "#f59e0b", // amber
-  grid: "#1e293b", // slate-800
-  axis: "#64748b", // slate-500
+  grid: "#27272A", // zinc-800
+  axis: "#71717A", // zinc-500
 };
 const AXIS = { stroke: COLOR.axis, fontSize: 12, tickLine: false } as const;
 const TOOLTIP_STYLE = {
-  background: "#0f172a",
-  border: "1px solid #334155",
+  background: "#121216",
+  border: "1px solid rgba(255, 255, 255, 0.12)",
   borderRadius: 8,
-  color: "#e2e8f0",
+  color: "#E4E4E7",
   fontSize: 12,
 };
 
@@ -51,7 +51,7 @@ function TipBox({
       <p className="mb-1 font-semibold">{title}</p>
       {lines.map(([k, v]) => (
         <p key={k} className="flex justify-between gap-4">
-          <span className="text-slate-400">{k}</span>
+          <span className="text-zinc-400">{k}</span>
           <span>{v}</span>
         </p>
       ))}
@@ -253,10 +253,10 @@ export function OccupancyView({ data }: { data: OccupancyReport }) {
 
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <caption className="mb-2 text-left text-xs text-slate-400">
+          <caption className="mb-2 text-left text-xs text-zinc-400">
             By hall, fullest first
           </caption>
-          <thead className="text-slate-400">
+          <thead className="text-zinc-400">
             <tr>
               <th className="py-2 pr-3">Hall</th>
               <th className="py-2 pr-3">Cinema</th>
@@ -267,18 +267,18 @@ export function OccupancyView({ data }: { data: OccupancyReport }) {
           </thead>
           <tbody>
             {data.byHall.map((h) => (
-              <tr key={h.hallId} className="border-t border-slate-800">
+              <tr key={h.hallId} className="border-t border-white/[0.06]">
                 <td className="py-2 pr-3 font-medium">{h.hall}</td>
-                <td className="py-2 pr-3 text-slate-300">{h.cinema}</td>
+                <td className="py-2 pr-3 text-zinc-300">{h.cinema}</td>
                 <td className="py-2 pr-3 text-right">{h.shows}</td>
                 <td className="py-2 pr-3 text-right">
                   {h.sold} / {h.capacity}
                 </td>
                 <td className="py-2">
                   <div className="flex items-center gap-2">
-                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-800">
+                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/10">
                       <div
-                        className="h-full rounded-full bg-sky-400"
+                        className="h-full rounded-full bg-[#38BDF8]"
                         style={{ width: `${Math.min(100, h.percent)}%` }}
                       />
                     </div>
@@ -314,10 +314,10 @@ export function CancellationsView({ data }: { data: CancellationsReport }) {
     <div className="space-y-5">
       <div className="grid gap-3 sm:grid-cols-2">
         {data.byCause.map((c) => (
-          <div key={c.cause} className="rounded-xl bg-slate-800/60 p-4">
-            <p className="text-sm text-slate-300">{CAUSE_LABEL[c.cause]}</p>
+          <div key={c.cause} className="rounded-xl border border-white/[0.06] bg-[#1A1A20] p-4">
+            <p className="text-sm text-zinc-300">{CAUSE_LABEL[c.cause]}</p>
             <p className="mt-1 text-xl font-bold">{formatMoney(c.refunded)}</p>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-zinc-400">
               refunded · {c.bookings} booking{c.bookings === 1 ? "" : "s"} ·{" "}
               {c.tickets} ticket
               {c.tickets === 1 ? "" : "s"}
