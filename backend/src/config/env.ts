@@ -47,6 +47,16 @@ const schema = z.object({
   // "CineBook <tickets@yourdomain.com>".
   EMAIL_FROM: z.string().min(3),
 
+  // WHERE the ticket e-mail worker runs.
+  //   "true" (default): inside the API process, so ONE command (npm run dev:backend) does everything.
+  //   "false": the API only QUEUES e-mails and you run the worker as its own process
+  //            (npm run dev:worker, or node dist/worker.js in production).
+  // process.env values are strings, so we accept the two words and turn them into a real boolean.
+  EMAIL_WORKER_IN_API: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((v) => v === "true"),
+
   // HOW MANY reverse proxies (nginx, a cloud load balancer) sit between the internet and this API.
   //   0 (default): the API is reached directly (npm run dev:backend). req.ip is the real client.
   //   1: one proxy in front (our nginx container). Express then reads the real client address
@@ -57,15 +67,18 @@ const schema = z.object({
   // their IP by sending their own X-Forwarded-For header.
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
 
-  // WHERE the ticket e-mail worker runs.
-  //   "true" (default): inside the API process, so ONE command (npm run dev:backend) does everything.
-  //   "false": the API only QUEUES e-mails and you run the worker as its own process
-  //            (npm run dev:worker, or node dist/worker.js in production).
-  // process.env values are strings, so we accept the two words and turn them into a real boolean.
-  EMAIL_WORKER_IN_API: z
-    .enum(["true", "false"])
-    .default("true")
-    .transform((v) => v === "true"),
+  // SERVING THE WEBSITE FROM THE API (single-container deployment, e.g. Railway's free plan).
+  // WEB_DIST_DIR: folder with the BUILT React site (it contains index.html). When it is set, this
+  // API also serves the website, so the browser talks to ONE address. Leave it unset in development
+  // (Vite serves the site) and in the Docker stack with nginx. The `app` Docker image sets it.
+  WEB_DIST_DIR: z.string().min(1).optional(),
+  // The Content-Security-Policy of the website pages (what the browser is allowed to load).
+  //   "report-only" (default): the browser only REPORTS violations in its console, nothing breaks.
+  //   "enforce": the browser BLOCKS violations. Switch to this after a test payment shows no violations.
+  //   "off": no policy at all.
+  WEB_CSP_MODE: z
+    .enum(["report-only", "enforce", "off"])
+    .default("report-only"),
 });
 
 const parsed = schema.safeParse(process.env);

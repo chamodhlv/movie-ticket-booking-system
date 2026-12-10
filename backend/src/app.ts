@@ -17,6 +17,7 @@ import { stripeWebhook } from "./modules/payments/webhook";
 import { ticketsRouter } from "./modules/tickets/tickets.routes";
 import { staffRouter } from "./modules/tickets/scan.routes";
 import { bookingsRouter } from "./modules/booking/bookings.routes";
+import { serveWebsite } from "./web/serveWebsite";
 
 // WHY app.ts AND server.ts ARE SEPARATE:
 // app.ts only builds the Express app (routes, middleware) and does NOT start listening.
@@ -71,6 +72,16 @@ app.use("/api", bookingsRouter); // /api/bookings (my bookings), /api/bookings/:
 app.use("/api", ticketsRouter); // /api/bookings/:id (the ticket)
 app.use("/api/showtimes", seatsRouter); // /api/showtimes/:id/seats and /hold (before catalogRouter)
 app.use("/api/staff", staffRouter); // /api/staff/tickets/scan (door staff)
+
+// THE WEBSITE: only when WEB_DIST_DIR is set (the single-container deployment, where this API also
+// serves the React app). It MUST come after every /api route and before the 404 handler below.
+if (env.WEB_DIST_DIR) {
+  serveWebsite(app, {
+    distDir: env.WEB_DIST_DIR,
+    clientOrigin: env.CLIENT_ORIGIN,
+    cspMode: env.WEB_CSP_MODE,
+  });
+}
 
 // Unknown URL
 app.use((_req, res) => {

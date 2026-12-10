@@ -19,6 +19,7 @@ x-backend: &backend
     # context "." = the project root (the npm workspace lock file is there)
     context: .
     dockerfile: backend/Dockerfile
+    target: runtime
   image: movie-booking-backend
   # Your real secrets (Stripe, Resend, JWT...) come from backend/.env on YOUR computer.
   # They are NOT copied into the image (see .dockerignore): they are handed over at start-up.
