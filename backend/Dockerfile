@@ -1,12 +1,20 @@
-# syntax=docker/dockerfile:1
-
 # BUILD CONTEXT: this file is built from the PROJECT ROOT, not from backend/, because the app is
-# an npm "workspace" (the lock file lives in the root):
-#   docker build -f backend/Dockerfile -t movie-booking-backend .
+# an npm "workspace" (the lock file lives in the root).
 #
-# TWO STAGES ("multi-stage build"): the first stage has the TypeScript compiler and every dev
-# tool; the second (the image we really run) only has the compiled JavaScript and the production
-# dependencies. Result: a smaller image with a smaller attack surface.
+# TWO IMAGES come out of this one file. Choose with --target:
+#   runtime  the API only (also runs the e-mail worker with another command). Used by the Docker
+#            stack, where nginx serves the website:
+#              docker build -f backend/Dockerfile --target runtime -t movie-booking-backend .
+#   app      the API AND the built website in ONE image: the API serves the website itself.
+#            Used for hosting on a single service (Railway's free plan). Needs the Stripe key:
+#              docker build -f backend/Dockerfile --target app \
+#                --build-arg VITE_STRIPE_PUBLISHABLE_KEY=pk_test_... -t movie-booking-app .
+# Always pass --target: without it Docker builds the LAST stage, which is `app`.
+#
+# MULTI-STAGE BUILD: the `build` stage has the TypeScript compiler and every dev tool; `runtime`
+# (the image we really run) only has the compiled JavaScript and the production dependencies, so
+# it is smaller and has a smaller attack surface. `web-build` compiles the React site, and `app`
+# is `runtime` plus that site.
 
 ARG NODE_VERSION=22
 
@@ -60,3 +68,30 @@ EXPOSE 5000
 # The e-mail WORKER uses this very same image with a different command (see docker-compose.yml):
 #   node dist/worker.js
 CMD ["node", "dist/server.js"]
+
+
+# ---------------------------------------------------------------------------------------------
+# Stage 3: web-build (compile the React website). Only built when you ask for the `app` target.
+# Same steps as frontend/Dockerfile; see the comments there.
+# ---------------------------------------------------------------------------------------------
+FROM node:${NODE_VERSION}-alpine AS web-build
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY backend/package.json backend/package.json
+COPY frontend/package.json frontend/package.json
+RUN npm ci --workspace frontend
+COPY frontend frontend
+ARG VITE_STRIPE_PUBLISHABLE_KEY
+RUN test -n "$VITE_STRIPE_PUBLISHABLE_KEY" || \
+    (echo "ERROR: VITE_STRIPE_PUBLISHABLE_KEY is empty. Pass --build-arg VITE_STRIPE_PUBLISHABLE_KEY=pk_test_..." >&2 && exit 1)
+ENV VITE_STRIPE_PUBLISHABLE_KEY=$VITE_STRIPE_PUBLISHABLE_KEY
+# VITE_API_URL stays unset on purpose: the site then calls /api on its OWN address (see frontend/Dockerfile).
+RUN npm run build --workspace frontend
+
+# ---------------------------------------------------------------------------------------------
+# Stage 4: app = the API image plus the built website
+# ---------------------------------------------------------------------------------------------
+FROM runtime AS app
+COPY --from=web-build /app/frontend/dist /app/web
+# Tells the API (backend/src/config/env.ts) to serve the website from this folder.
+ENV WEB_DIST_DIR=/app/web

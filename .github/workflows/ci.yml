@@ -93,19 +93,31 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: [backend, frontend]
+        include:
+          # the API only (used by the Docker stack with nginx)
+          - image: backend
+            file: backend/Dockerfile
+            target: runtime
+          # nginx + the built website (used by the Docker stack)
+          - image: frontend
+            file: frontend/Dockerfile
+            target: ""
+          # the API AND the website in ONE image (used for single-service hosting, e.g. Railway)
+          - image: app
+            file: backend/Dockerfile
+            target: app
     env:
       # Pull requests never publish (a pull request from a fork must not push to your registry).
       PUBLISH: ${{ github.event_name != 'pull_request' }}
     steps:
       - uses: actions/checkout@v7
 
-      # The frontend image bakes the Stripe PUBLISHABLE key into the website's JavaScript at build
+      # The frontend and app images bake the Stripe PUBLISHABLE key into the website's JavaScript at build
       # time (see frontend/Dockerfile). The key is public by design, so it is stored as a
       # repository VARIABLE (Settings > Secrets and variables > Actions > Variables), not a secret.
-      - name: Choose the Stripe publishable key (frontend only)
+      - name: Choose the Stripe publishable key (images that contain the website)
         id: stripe
-        if: matrix.image == 'frontend'
+        if: matrix.image != 'backend'
         env:
           STRIPE_KEY: ${{ vars.VITE_STRIPE_PUBLISHABLE_KEY }}
         run: |
@@ -155,11 +167,13 @@ jobs:
         with:
           # The project root, because the lock file of the npm workspace lives there.
           context: .
-          file: ${{ matrix.image }}/Dockerfile
+          file: ${{ matrix.file }}
+          # Which stage of the Dockerfile to build (empty = the file's last stage)
+          target: ${{ matrix.target }}
           push: ${{ env.PUBLISH == 'true' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          build-args: ${{ matrix.image == 'frontend' && format('VITE_STRIPE_PUBLISHABLE_KEY={0}', steps.stripe.outputs.key) || '' }}
+          build-args: ${{ matrix.image != 'backend' && format('VITE_STRIPE_PUBLISHABLE_KEY={0}', steps.stripe.outputs.key) || '' }}
           # GitHub's own cache keeps the Docker layers between runs (the same trick as the layer
           # cache on your computer): unchanged steps are not rebuilt.
           cache-from: type=gha,scope=${{ matrix.image }}
