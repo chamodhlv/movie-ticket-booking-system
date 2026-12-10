@@ -14,7 +14,7 @@ export default function HoldCountdown({
     // role="timer" tells screen readers this is a clock (it does not announce every tick).
     <span
       role="timer"
-      className={`font-mono text-2xl font-bold ${remaining < 60 ? "text-red-400" : "text-emerald-400"}`}
+      className={`font-mono text-2xl font-bold ${remaining < 60 ? "text-red-400" : "text-[#F5C518]"}`}
     >
       {minutes}:{seconds}
     </span>

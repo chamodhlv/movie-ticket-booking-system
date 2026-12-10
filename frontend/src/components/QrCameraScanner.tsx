@@ -144,7 +144,7 @@ export default function QrCameraScanner({
       />
       {/* A square "aim here" frame. Purely decorative: the whole picture is scanned. */}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-        <div className="h-3/5 w-3/5 rounded-xl border-2 border-emerald-400/80" />
+        <div className="h-3/5 w-3/5 rounded-xl border-2 border-[#F5C518]/80" />
       </div>
     </div>
   );

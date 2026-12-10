@@ -92,15 +92,15 @@ export default function AdminAnalyticsPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-bold">Analytics</h2>
-        <p className="text-sm text-slate-400">
+        <h2 className="text-xl font-bold tracking-tight text-[#E4E4E7]">Analytics</h2>
+        <p className="text-sm text-zinc-400">
           Sales, occupancy and refunds. Every day starts and ends on the
           cinema's clock ({APP_TIMEZONE}).
         </p>
       </div>
 
       {/* ---- filters ---- */}
-      <div className="flex flex-wrap items-end gap-3 rounded-2xl bg-slate-900 p-4">
+      <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-white/[0.08] bg-[#121216] p-4">
         <div className="flex gap-2" role="group" aria-label="Quick ranges">
           {PRESETS.map((n) => {
             const active =
@@ -113,14 +113,14 @@ export default function AdminAnalyticsPage() {
                 onClick={() =>
                   setRange({ from: shiftIsoDate(today, -(n - 1)), to: today })
                 }
-                className={`rounded-lg px-3 py-2 text-sm ${active ? "bg-emerald-600 text-white" : "bg-slate-800 text-slate-300 hover:bg-slate-700"}`}
+                className={`rounded-lg px-3 py-2 text-sm transition ${active ? "bg-[#F5C518] font-semibold text-[#0B0B0D]" : "border border-white/10 bg-[#1A1A20] text-zinc-300 hover:bg-white/10"}`}
               >
                 Last {n} days
               </button>
             );
           })}
         </div>
-        <label className="text-xs text-slate-400">
+        <label className="text-xs text-zinc-400">
           From
           <input
             type="date"
@@ -129,7 +129,7 @@ export default function AdminAnalyticsPage() {
             className={`${inputClass} mt-1`}
           />
         </label>
-        <label className="text-xs text-slate-400">
+        <label className="text-xs text-zinc-400">
           To
           <input
             type="date"
@@ -138,7 +138,7 @@ export default function AdminAnalyticsPage() {
             className={`${inputClass} mt-1`}
           />
         </label>
-        <label className="text-xs text-slate-400">
+        <label className="text-xs text-zinc-400">
           Cinema
           <select
             value={cinema}

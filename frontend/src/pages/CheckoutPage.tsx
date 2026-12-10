@@ -106,44 +106,44 @@ export default function CheckoutPage() {
     );
 
   if (detail.isLoading || start.isLoading || !payable || !detail.data)
-    return <p className="p-6 text-slate-400">Preparing your payment…</p>;
+    return <p className="p-6 text-zinc-400">Preparing your payment…</p>;
 
   const { movie, cinema, hall, showtime } = detail.data;
   const amountLabel = formatMoney(payable.amount);
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-6">
-      <h1 className="text-2xl font-bold">Checkout</h1>
-      <p className="text-sm text-slate-400">
+      <h1 className="text-2xl font-bold tracking-tight text-[#E4E4E7]">Checkout</h1>
+      <p className="text-sm text-zinc-400">
         {movie.title} · {cinema.name} · {hall.name} ·{" "}
         {formatDayLabel(showtime.startTime)}, {formatTime(showtime.startTime)}
       </p>
 
       <div className="mt-6 grid gap-6 md:grid-cols-[320px_1fr]">
-        <aside className="h-fit rounded-2xl bg-slate-900 p-4">
-          <h2 className="mb-3 font-semibold">Your order</h2>
+        <aside className="h-fit rounded-2xl border border-white/[0.08] bg-[#121216] p-4">
+          <h2 className="mb-3 font-semibold text-[#E4E4E7]">Your order</h2>
           <ul className="mb-3 space-y-1 text-sm">
             {payable.seats.map((s) => (
               <li key={s.seatId} className="flex justify-between">
                 <span>
                   {s.seatId}{" "}
-                  <span className="text-slate-500 capitalize">{s.type}</span>
+                  <span className="text-zinc-500 capitalize">{s.type}</span>
                 </span>
                 <span>{formatMoney(s.price)}</span>
               </li>
             ))}
           </ul>
-          <p className="flex justify-between border-t border-slate-800 pt-3 font-semibold">
+          <p className="flex justify-between border-t border-white/10 pt-3 font-semibold">
             <span>Total</span>
-            <span>{amountLabel}</span>
+            <span className="text-[#F5C518]">{amountLabel}</span>
           </p>
-          <p className="mt-4 text-sm text-slate-400">
+          <p className="mt-4 text-sm text-zinc-400">
             Seats held for:{" "}
             <HoldCountdown expiresAt={payable.holdExpiresAt} now={now} />
           </p>
         </aside>
 
-        <section className="rounded-2xl bg-slate-900 p-4">
+        <section className="rounded-2xl border border-white/[0.08] bg-[#121216] p-4">
           {expired ? (
             <p
               role="alert"
@@ -166,7 +166,14 @@ export default function CheckoutPage() {
               stripe={stripePromise}
               options={{
                 clientSecret: payable.clientSecret,
-                appearance: { theme: "night" },
+                appearance: {
+                  theme: "night",
+                  variables: {
+                    colorPrimary: "#F5C518",
+                    colorBackground: "#1A1A20",
+                    colorText: "#E4E4E7",
+                  },
+                },
               }}
             >
               <PaymentForm
@@ -208,9 +215,9 @@ function PaymentOutcome({
 
   if (!status || status.status === "pending")
     return (
-      <div className="rounded-2xl bg-slate-900 p-6 text-center">
+      <div className="rounded-2xl border border-white/[0.08] bg-[#121216] p-6 text-center">
         <p className="text-lg font-semibold">Confirming your payment…</p>
-        <p className="mt-2 text-sm text-slate-400">
+        <p className="mt-2 text-sm text-zinc-400">
           This usually takes a few seconds. Please don't close this page.
         </p>
       </div>
@@ -218,14 +225,14 @@ function PaymentOutcome({
 
   if (status.status === "completed")
     return (
-      <div className="rounded-2xl bg-slate-900 p-6">
-        <p className="text-xl font-bold text-emerald-400">
+      <div className="rounded-2xl border border-white/[0.08] bg-[#121216] p-6">
+        <p className="text-xl font-bold text-[#F5C518]">
           Booking confirmed 🎉
         </p>
         {status.bookingId && (
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-zinc-400">
             Reference:{" "}
-            <span className="font-mono">
+            <span className="font-mono text-[#E4E4E7]">
               {status.bookingId.slice(-8).toUpperCase()}
             </span>
           </p>
@@ -238,9 +245,9 @@ function PaymentOutcome({
             </li>
           ))}
         </ul>
-        <p className="flex justify-between border-t border-slate-800 pt-3 font-semibold">
+        <p className="flex justify-between border-t border-white/10 pt-3 font-semibold">
           <span>Paid</span>
-          <span>{formatMoney(status.totalAmount)}</span>
+          <span className="text-[#F5C518]">{formatMoney(status.totalAmount)}</span>
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-3">
           {status.bookingId && (
@@ -252,7 +259,7 @@ function PaymentOutcome({
             Back to movies
           </Link>
         </div>
-        <p className="mt-4 text-xs text-slate-500">
+        <p className="mt-4 text-xs text-zinc-500">
           We're also e-mailing your ticket to {user?.email}.
         </p>
       </div>
@@ -260,11 +267,11 @@ function PaymentOutcome({
 
   if (status.status === "refunded")
     return (
-      <div className="rounded-2xl bg-slate-900 p-6">
+      <div className="rounded-2xl border border-white/[0.08] bg-[#121216] p-6">
         <p className="text-xl font-bold text-amber-300">
           We couldn't complete your booking
         </p>
-        <p className="mt-2 text-sm text-slate-300">
+        <p className="mt-2 text-sm text-zinc-300">
           {status.refundReason === "seats_unavailable"
             ? "Another customer's payment for one of these seats was confirmed just before yours."
             : status.refundReason === "showing_cancelled"
@@ -278,7 +285,7 @@ function PaymentOutcome({
     );
 
   return (
-    <div className="rounded-2xl bg-slate-900 p-6">
+    <div className="rounded-2xl border border-white/[0.08] bg-[#121216] p-6">
       <p className="font-semibold">This payment was canceled.</p>
       <div className="mt-4">{backLink}</div>
     </div>

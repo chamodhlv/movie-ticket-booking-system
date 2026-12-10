@@ -1,13 +1,13 @@
 // Tailwind class strings shared by the admin screens, so buttons and inputs look the
 // same everywhere and a restyle is a one-line change.
 export const inputClass =
-  "w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-slate-100 outline-none focus:border-emerald-500 disabled:opacity-50";
+  "w-full rounded-lg border border-white/10 bg-[#1A1A20] px-3 py-2 text-sm text-[#E4E4E7] outline-none transition focus:border-[#F5C518] disabled:opacity-50";
 export const btnPrimary =
-  "rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium hover:bg-emerald-500 disabled:opacity-50";
+  "rounded-lg bg-[#F5C518] px-4 py-2 text-sm font-semibold text-[#0B0B0D] transition hover:bg-[#E0B20F] disabled:opacity-50";
 export const btnSecondary =
-  "rounded-lg bg-slate-800 px-4 py-2 text-sm text-slate-200 hover:bg-slate-700 disabled:opacity-50";
+  "rounded-lg border border-white/10 bg-[#1A1A20] px-4 py-2 text-sm text-[#E4E4E7] transition hover:bg-white/10 disabled:opacity-50";
 export const btnDanger =
-  "rounded-lg px-3 py-1.5 text-sm text-red-400 hover:bg-red-950 disabled:opacity-50";
+  "rounded-lg px-3 py-1.5 text-sm text-red-400 transition hover:bg-red-950 disabled:opacity-50";
 export const btnLink =
-  "rounded-lg px-3 py-1.5 text-sm text-emerald-400 hover:bg-slate-800";
-export const cardClass = "rounded-2xl bg-slate-900 p-4";
+  "rounded-lg px-3 py-1.5 text-sm text-[#F5C518] transition hover:bg-white/[0.06]";
+export const cardClass = "rounded-2xl border border-white/[0.08] bg-[#121216] p-4";

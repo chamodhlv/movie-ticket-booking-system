@@ -13,7 +13,7 @@ type SelectProps = SelectHTMLAttributes<HTMLSelectElement> & {
 export function SelectField({ label, id, children, ...rest }: SelectProps) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-sm text-slate-300">
+      <label htmlFor={id} className="mb-1.5 block text-xs font-medium text-zinc-300">
         {label}
       </label>
       <select id={id} className={inputClass} {...rest}>
@@ -30,7 +30,7 @@ type AreaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
 export function TextAreaField({ label, id, ...rest }: AreaProps) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-sm text-slate-300">
+      <label htmlFor={id} className="mb-1.5 block text-xs font-medium text-zinc-300">
         {label}
       </label>
       <textarea id={id} rows={4} className={inputClass} {...rest} />

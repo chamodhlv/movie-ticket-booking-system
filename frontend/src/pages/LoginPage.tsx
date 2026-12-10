@@ -37,10 +37,10 @@ export default function LoginPage() {
 
   return (
     <main className="mx-auto max-w-sm px-4 py-16">
-      <h1 className="mb-6 text-2xl font-bold">Log in</h1>
+      <h1 className="mb-6 text-2xl font-bold tracking-tight text-[#E4E4E7]">Log in</h1>
       <form
         onSubmit={handleSubmit}
-        className="space-y-4 rounded-2xl bg-slate-900 p-6"
+        className="space-y-4 rounded-2xl border border-white/[0.08] bg-[#121216] p-6"
       >
         <TextField
           id="email"
@@ -66,14 +66,14 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-lg bg-emerald-600 py-2 font-medium hover:bg-emerald-500 disabled:opacity-50"
+          className="w-full rounded-lg bg-[#F5C518] py-2.5 text-sm font-semibold text-[#0B0B0D] transition hover:bg-[#E0B20F] disabled:opacity-50"
         >
           {submitting ? "Logging in…" : "Log in"}
         </button>
       </form>
-      <p className="mt-4 text-center text-sm text-slate-400">
+      <p className="mt-4 text-center text-sm text-zinc-400">
         No account?{" "}
-        <Link to="/register" className="text-emerald-400 hover:underline">
+        <Link to="/register" className="text-[#F5C518] hover:underline">
           Sign up
         </Link>
       </p>

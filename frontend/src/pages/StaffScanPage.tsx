@@ -70,33 +70,33 @@ function explain(r: ScanResult): string {
 
 function TicketDetails({ t }: { t: ScanTicketInfo }) {
   return (
-    <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm text-slate-100">
+    <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm text-[#E4E4E7]">
       <div className="col-span-2">
-        <dt className="text-xs uppercase text-slate-400">Movie</dt>
+        <dt className="text-xs uppercase text-zinc-400">Movie</dt>
         <dd className="text-lg font-semibold">{t.movieTitle}</dd>
       </div>
       <div>
-        <dt className="text-xs uppercase text-slate-400">Showing</dt>
+        <dt className="text-xs uppercase text-zinc-400">Showing</dt>
         <dd>
           {formatDayLabel(t.startTime)}, {formatTime(t.startTime)}
         </dd>
       </div>
       <div>
-        <dt className="text-xs uppercase text-slate-400">Hall</dt>
+        <dt className="text-xs uppercase text-zinc-400">Hall</dt>
         <dd>
           {t.hallName} · {t.format}
         </dd>
       </div>
       <div>
-        <dt className="text-xs uppercase text-slate-400">Seats</dt>
+        <dt className="text-xs uppercase text-zinc-400">Seats</dt>
         <dd className="font-semibold">{t.seats.join(", ")}</dd>
       </div>
       <div>
-        <dt className="text-xs uppercase text-slate-400">Cinema</dt>
+        <dt className="text-xs uppercase text-zinc-400">Cinema</dt>
         <dd>{t.cinemaName}</dd>
       </div>
       <div>
-        <dt className="text-xs uppercase text-slate-400">Reference</dt>
+        <dt className="text-xs uppercase text-zinc-400">Reference</dt>
         <dd className="font-mono">{t.reference}</dd>
       </div>
     </dl>
@@ -142,8 +142,8 @@ export default function StaffScanPage() {
 
   return (
     <main className="mx-auto max-w-xl px-4 py-6">
-      <h1 className="text-2xl font-bold">Scan tickets</h1>
-      <p className="mb-4 text-sm text-slate-400">
+      <h1 className="text-2xl font-bold tracking-tight text-[#E4E4E7]">Scan tickets</h1>
+      <p className="mb-4 text-sm text-zinc-400">
         Point the camera at the QR code, or type the backup code.
       </p>
 
@@ -159,10 +159,9 @@ export default function StaffScanPage() {
           </p>
           <p className="mt-1 text-sm">{explain(result)}</p>
           {result.result !== "invalid" && <TicketDetails t={result.ticket} />}
-          {/* text-white: this button sits inside a colored card and would otherwise inherit its tint */}
           <button
             onClick={reset}
-            className={`${btnPrimary} mt-5 w-full py-3 text-base text-white`}
+            className={`${btnPrimary} mt-5 w-full py-3 text-base`}
           >
             Scan next
           </button>
@@ -190,7 +189,7 @@ export default function StaffScanPage() {
           <form onSubmit={handleTypedCode} className={`${cardClass} space-y-3`}>
             <label
               htmlFor="backup-code"
-              className="block text-sm text-slate-300"
+              className="block text-sm text-zinc-300"
             >
               Camera not working? Type the backup code
             </label>
@@ -204,7 +203,7 @@ export default function StaffScanPage() {
                 autoCapitalize="characters"
                 spellCheck={false}
                 maxLength={20}
-                className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 font-mono text-lg uppercase tracking-widest text-slate-100 outline-none focus:border-emerald-500"
+                className="min-w-0 flex-1 rounded-lg border border-white/10 bg-[#1A1A20] px-3 py-2 font-mono text-lg uppercase tracking-widest text-[#E4E4E7] outline-none transition focus:border-[#F5C518]"
               />
               <button
                 type="submit"

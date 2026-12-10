@@ -16,9 +16,9 @@ import { MOVIE_STATUSES } from "../../lib/options";
 import type { Movie } from "../../types/catalog";
 
 const STATUS_BADGE: Record<Movie["status"], string> = {
-  now_showing: "bg-emerald-900 text-emerald-300",
+  now_showing: "bg-emerald-950/80 text-emerald-300 border border-emerald-800/50",
   upcoming: "bg-sky-900 text-sky-300",
-  archived: "bg-slate-800 text-slate-400",
+  archived: "bg-white/[0.06] text-zinc-400",
 };
 
 export default function AdminMoviesPage() {
@@ -95,9 +95,9 @@ export default function AdminMoviesPage() {
         message={actionError ?? (error ? getErrorMessage(error) : null)}
       />
 
-      <div className="overflow-x-auto rounded-2xl bg-slate-900">
+      <div className="overflow-x-auto rounded-2xl border border-white/[0.08] bg-[#121216]">
         <table className="w-full text-left text-sm">
-          <thead className="text-slate-400">
+          <thead className="text-zinc-400">
             <tr>
               <th className="p-3">Movie</th>
               <th className="p-3">Status</th>
@@ -109,20 +109,20 @@ export default function AdminMoviesPage() {
           <tbody>
             {isLoading && (
               <tr>
-                <td colSpan={5} className="p-4 text-slate-400">
+                <td colSpan={5} className="p-4 text-zinc-400">
                   Loading…
                 </td>
               </tr>
             )}
             {data?.items.length === 0 && (
               <tr>
-                <td colSpan={5} className="p-4 text-slate-400">
+                <td colSpan={5} className="p-4 text-zinc-400">
                   No movies found.
                 </td>
               </tr>
             )}
             {data?.items.map((m) => (
-              <tr key={m._id} className="border-t border-slate-800">
+              <tr key={m._id} className="border-t border-white/[0.06]">
                 <td className="p-3">
                   <div className="flex items-center gap-3">
                     {m.posterUrl ? (
@@ -133,7 +133,7 @@ export default function AdminMoviesPage() {
                         loading="lazy"
                       />
                     ) : (
-                      <div className="h-14 w-10 rounded bg-slate-800" />
+                      <div className="h-14 w-10 rounded bg-[#1A1A20]" />
                     )}
                     <span className="font-medium">{m.title}</span>
                   </div>
@@ -179,7 +179,7 @@ export default function AdminMoviesPage() {
           >
             ← Previous
           </button>
-          <span className="text-slate-400">
+          <span className="text-zinc-400">
             Page {data.page} of {data.pages} ({data.total} movies)
           </span>
           <button

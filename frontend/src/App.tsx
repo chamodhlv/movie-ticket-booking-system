@@ -67,7 +67,7 @@ export default function App() {
               element={
                 <Suspense
                   fallback={
-                    <p className="text-slate-400">Loading analytics…</p>
+                    <p className="text-zinc-400">Loading analytics…</p>
                   }
                 >
                   <AdminAnalyticsPage />
@@ -79,7 +79,7 @@ export default function App() {
 
         <Route
           path="*"
-          element={<p className="p-6 text-slate-400">Page not found.</p>}
+          element={<p className="p-6 text-zinc-400">Page not found.</p>}
         />
       </Route>
     </Routes>

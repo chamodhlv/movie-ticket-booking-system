@@ -56,7 +56,7 @@ export default function AdminHallsPage() {
       </div>
 
       {cinemas.length === 0 ? (
-        <p className="text-slate-400">
+        <p className="text-zinc-400">
           Create a cinema first (Cinemas in the sidebar), then add its halls
           here.
         </p>
@@ -82,9 +82,9 @@ export default function AdminHallsPage() {
       />
 
       {cinemaId && (
-        <div className="overflow-x-auto rounded-2xl bg-slate-900">
+        <div className="overflow-x-auto rounded-2xl border border-white/[0.08] bg-[#121216]">
           <table className="w-full text-left text-sm">
-            <thead className="text-slate-400">
+            <thead className="text-zinc-400">
               <tr>
                 <th className="p-3">Hall</th>
                 <th className="p-3">Formats</th>
@@ -95,20 +95,20 @@ export default function AdminHallsPage() {
             <tbody>
               {isLoading && (
                 <tr>
-                  <td colSpan={4} className="p-4 text-slate-400">
+                  <td colSpan={4} className="p-4 text-zinc-400">
                     Loading…
                   </td>
                 </tr>
               )}
               {!isLoading && halls.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="p-4 text-slate-400">
+                  <td colSpan={4} className="p-4 text-zinc-400">
                     This cinema has no halls yet.
                   </td>
                 </tr>
               )}
               {halls.map((h) => (
-                <tr key={h._id} className="border-t border-slate-800">
+                <tr key={h._id} className="border-t border-white/[0.06]">
                   <td className="p-3 font-medium">{h.name}</td>
                   <td className="p-3">{h.formats.join(", ")}</td>
                   <td className="p-3">{h.capacity}</td>

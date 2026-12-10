@@ -38,20 +38,20 @@ export default function CancelBookingPanel({
 
   if (!offer.allowed)
     return (
-      <p className="mt-4 rounded-lg bg-slate-900 px-3 py-2 text-sm text-slate-400">
+      <p className="mt-4 rounded-lg border border-white/[0.06] bg-[#121216] px-3 py-2 text-sm text-zinc-400">
         Cancellations closed on {when}. This booking can no longer be refunded.
       </p>
     );
 
   return (
     <section
-      className="mt-4 rounded-2xl bg-slate-900 p-4"
+      className="mt-4 rounded-2xl border border-white/[0.08] bg-[#121216] p-4"
       aria-label="Cancel booking"
     >
       {!confirming ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-slate-400">
-            You can cancel until <span className="text-slate-200">{when}</span>{" "}
+          <p className="text-sm text-zinc-400">
+            You can cancel until <span className="text-[#E4E4E7]">{when}</span>{" "}
             and get{" "}
             {offer.refundPercent === 100
               ? "everything back"
@@ -60,18 +60,18 @@ export default function CancelBookingPanel({
           </p>
           <button
             onClick={() => setConfirming(true)}
-            className="rounded-lg border border-red-800 px-4 py-2 text-sm text-red-300 hover:bg-red-950"
+            className="rounded-lg border border-red-800 px-4 py-2 text-sm text-red-300 transition hover:bg-red-950"
           >
             Cancel booking
           </button>
         </div>
       ) : (
         <div className="space-y-3">
-          <p className="font-medium">Cancel this booking?</p>
-          <ul className="list-disc space-y-1 pl-5 text-sm text-slate-300">
+          <p className="font-medium text-[#E4E4E7]">Cancel this booking?</p>
+          <ul className="list-disc space-y-1 pl-5 text-sm text-zinc-300">
             <li>
               You'll be refunded{" "}
-              <strong className="text-emerald-300">
+              <strong className="text-[#F5C518]">
                 {formatMoney(offer.refundAmount)}
               </strong>{" "}
               to the card you paid with. Banks usually take 5 to 10 business
@@ -102,7 +102,7 @@ export default function CancelBookingPanel({
                 cancel.reset();
               }}
               disabled={cancel.isPending}
-              className="rounded-lg bg-slate-800 px-4 py-2 text-sm text-slate-200 hover:bg-slate-700 disabled:opacity-50"
+              className="rounded-lg border border-white/10 bg-[#1A1A20] px-4 py-2 text-sm text-[#E4E4E7] transition hover:bg-white/10 disabled:opacity-50"
             >
               Keep booking
             </button>

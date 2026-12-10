@@ -124,7 +124,7 @@ export default function AdminShowtimesPage() {
       </div>
 
       {cinemas.length === 0 ? (
-        <p className="text-slate-400">Create a cinema and a hall first.</p>
+        <p className="text-zinc-400">Create a cinema and a hall first.</p>
       ) : (
         <div className="grid gap-3 sm:grid-cols-3">
           <SelectField
@@ -195,9 +195,9 @@ export default function AdminShowtimesPage() {
       )}
 
       {hallId && (
-        <div className="overflow-x-auto rounded-2xl bg-slate-900">
+        <div className="overflow-x-auto rounded-2xl border border-white/[0.08] bg-[#121216]">
           <table className="w-full text-left text-sm">
-            <thead className="text-slate-400">
+            <thead className="text-zinc-400">
               <tr>
                 <th className="p-3">Time</th>
                 <th className="p-3">Movie</th>
@@ -210,14 +210,14 @@ export default function AdminShowtimesPage() {
             <tbody>
               {isLoading && (
                 <tr>
-                  <td colSpan={6} className="p-4 text-slate-400">
+                  <td colSpan={6} className="p-4 text-zinc-400">
                     Loading…
                   </td>
                 </tr>
               )}
               {!isLoading && showtimes.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="p-4 text-slate-400">
+                  <td colSpan={5} className="p-4 text-zinc-400">
                     No shows on this day.
                   </td>
                 </tr>
@@ -230,7 +230,7 @@ export default function AdminShowtimesPage() {
                 // server enforces this too; once there are bookings, "Cancel showing" is the way out).
                 const untouched = !s.hasBookings;
                 return (
-                  <tr key={s._id} className="border-t border-slate-800">
+                  <tr key={s._id} className="border-t border-white/[0.06]">
                     <td className="p-3 whitespace-nowrap">
                       {formatTime(s.startTime)} – {formatTime(s.endTime)}
                       {s.status === "cancelled" && (
@@ -243,7 +243,7 @@ export default function AdminShowtimesPage() {
                     <td className="p-3">
                       {s.format} · {s.language}
                     </td>
-                    <td className="p-3 text-slate-300">
+                    <td className="p-3 text-zinc-300">
                       {SEAT_TYPES.filter((t) => s.prices[t] !== undefined).map(
                         (t) => (
                           <span key={t} className="mr-3 whitespace-nowrap">
@@ -337,7 +337,7 @@ function ShowtimeForm({
     },
   });
 
-  if (!hall) return <p className="text-slate-400">Loading hall…</p>;
+  if (!hall) return <p className="text-zinc-400">Loading hall…</p>;
   return (
     <ShowtimeFields
       hall={hall}
@@ -498,13 +498,13 @@ function ShowtimeFields({
       </div>
 
       <fieldset>
-        <legend className="mb-1 text-sm text-slate-300">
+        <legend className="mb-1 text-sm text-zinc-300">
           Ticket prices (one per seat type in this hall)
         </legend>
         <div className="grid gap-3 sm:grid-cols-4">
           {priceTypes.map((t) => (
             <label key={t} className="text-sm">
-              <span className="mb-1 block capitalize text-slate-400">{t}</span>
+              <span className="mb-1 block capitalize text-zinc-400">{t}</span>
               <input
                 inputMode="decimal"
                 placeholder="1200.00"
@@ -520,7 +520,7 @@ function ShowtimeFields({
       </fieldset>
 
       {chosen && (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-zinc-500">
           Ends about {chosen.durationMinutes + 20} minutes after the start (
           {chosen.durationMinutes} min movie + 20 min cleaning).
         </p>
