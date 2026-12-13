@@ -2,6 +2,7 @@ import { DateTime } from "luxon";
 import mongoose from "mongoose";
 import { connectMongo } from "../config/db";
 import { env } from "../config/env";
+import { Booking } from "../modules/booking/booking.model";
 import { Movie } from "../modules/catalog/movie.model";
 import { Cinema } from "../modules/catalog/cinema.model";
 import { Hall } from "../modules/catalog/hall.model";
@@ -44,15 +45,116 @@ function buildLayout(
 
 const countSeats = (layout: { rows: RowDef[] }) =>
   layout.rows.reduce((sum, row) => sum + row.seats.length, 0);
-const poster = (title: string) =>
+
+// ================================================================================================
+// THE FILMS. Edit this list to change the catalog.
+// ================================================================================================
+
+// POSTER ADDRESSES. Paste the real address of each poster image here (an https link).
+// While a poster is "" the film gets a plain grey placeholder card instead, so the site still works.
+// How to read the addresses from a running site (PowerShell), so you don't have to hunt for them:
+//   (Invoke-RestMethod "http://localhost:8080/api/movies?limit=50").items | Select-Object title, posterUrl
+const POSTERS: Record<string, string> = {
+  "Avengers: Doomsday": "",
+  "Dune: Part Three": "",
+  "The Angry Birds Movie 3": "",
+  "Jumanji: Open World": "",
+};
+
+const placeholder = (title: string) =>
   `https://placehold.co/400x600/1e293b/e2e8f0/png?text=${encodeURIComponent(title)}`;
+const poster = (title: string) => POSTERS[title] || placeholder(title);
+
+// The titles, taglines and release dates come from the posters on the site. DURATIONS, GENRES AND
+// AGE RATINGS ARE PLACEHOLDERS: they are not official figures. Change them to the real ones.
+// Rule: a film may not be longer than 190 minutes, or its shows would overlap (checked below).
+const MOVIE_DEFS = [
+  {
+    title: "Avengers: Doomsday",
+    description: "Earth's mightiest heroes face their greatest threat yet.",
+    durationMinutes: 150,
+    genres: ["Action", "Sci-Fi"],
+    certificate: "PG-13",
+    releaseDate: new Date("2026-12-18"),
+  },
+  {
+    title: "Dune: Part Three",
+    description: "The epic conclusion of the saga.",
+    durationMinutes: 155,
+    genres: ["Sci-Fi", "Adventure"],
+    certificate: "PG-13",
+    releaseDate: new Date("2026-12-18"),
+  },
+  {
+    title: "The Angry Birds Movie 3",
+    description: "One big angry family.",
+    durationMinutes: 100,
+    genres: ["Animation", "Comedy", "Family"],
+    certificate: "PG",
+    releaseDate: new Date("2026-12-23"),
+  },
+  {
+    title: "Jumanji: Open World",
+    description: "Two worlds collide. One final game.",
+    durationMinutes: 120,
+    genres: ["Adventure", "Comedy"],
+    certificate: "PG-13",
+    releaseDate: new Date("2026-12-25"),
+  },
+];
+
+// THE SCHEDULE. 4 slots a day, 3.5 hours (210 minutes) apart. A show lasts the film's length plus
+// 20 minutes of cleaning, so a film may be at most 190 minutes or two shows in a hall would overlap.
+const SLOTS = [
+  { h: 10, m: 0 },
+  { h: 13, m: 30 },
+  { h: 17, m: 0 },
+  { h: 20, m: 30 },
+];
+const SLOT_GAP_MINUTES = 210;
+const BUFFER_MINUTES = 20;
+const LANGUAGES = ["English", "Sinhala", "Tamil"];
+const PRICE_MULTIPLIER: Record<string, number> = {
+  "2D": 1,
+  "3D": 1.25,
+  IMAX: 1.5,
+  "4DX": 1.6,
+};
 
 async function main() {
   if (env.NODE_ENV === "production")
     throw new Error("Refusing to seed in production");
+
+  // Checked BEFORE the database is touched: a film that is too long would create overlapping shows,
+  // and by then the old catalog would already be gone.
+  const longest = Math.max(...MOVIE_DEFS.map((m) => m.durationMinutes));
+  if (longest + BUFFER_MINUTES > SLOT_GAP_MINUTES) {
+    throw new Error(
+      `A film is ${longest} minutes long. With ${BUFFER_MINUTES} minutes of cleaning that is more than the ` +
+        `${SLOT_GAP_MINUTES} minutes between slots, so shows would overlap. Shorten it or change SLOTS.`,
+    );
+  }
+
   await connectMongo();
 
-  // DEV ONLY: wipes the catalog (movies, cinemas, halls, showtimes). Users are untouched.
+  // Shows WHICH database is about to be changed (host and name only, never the password), so you
+  // can see at a glance whether this is your laptop or the live Atlas cluster.
+  console.log(
+    `Database: ${mongoose.connection.host}/${mongoose.connection.name}`,
+  );
+
+  // SAFETY: this script deletes every showtime. A booking points at its showtime, so deleting
+  // them while bookings exist would leave paid tickets pointing at nothing. It stops unless
+  // you say you really mean it:   npm run seed:catalog --workspace backend -- --force
+  const bookingCount = await Booking.countDocuments();
+  if (bookingCount > 0 && !process.argv.includes("--force")) {
+    throw new Error(
+      `Refusing: this database has ${bookingCount} booking(s) that point at the current showtimes. ` +
+        "Seeding would delete those showtimes. Add --force only if you are sure.",
+    );
+  }
+
+  // DEV / DEMO ONLY: wipes the catalog (movies, cinemas, halls, showtimes). Users are untouched.
   await Promise.all([
     Showtime.deleteMany({}),
     Hall.deleteMany({}),
@@ -60,69 +162,13 @@ async function main() {
     Movie.deleteMany({}),
   ]);
 
-  const movies = await Movie.insertMany([
-    {
-      title: "The Last Lighthouse",
-      description:
-        "A keeper discovers the light has been guiding something home.",
-      durationMinutes: 112,
-      genres: ["Drama", "Mystery"],
-      certificate: "PG-13",
-      releaseDate: new Date("2026-10-30"),
+  const movies = await Movie.insertMany(
+    MOVIE_DEFS.map((m) => ({
+      ...m,
       status: "now_showing",
-      posterUrl: poster("The Last Lighthouse"),
-    },
-    {
-      title: "Neon Monsoon",
-      description: "A courier races across a rain-soaked megacity before dawn.",
-      durationMinutes: 128,
-      genres: ["Action", "Sci-Fi"],
-      certificate: "PG-13",
-      releaseDate: new Date("2026-11-06"),
-      status: "now_showing",
-      posterUrl: poster("Neon Monsoon"),
-    },
-    {
-      title: "Orbit Zero",
-      description: "Four astronauts, one broken ship, and 90 minutes of air.",
-      durationMinutes: 141,
-      genres: ["Sci-Fi", "Thriller"],
-      certificate: "PG-13",
-      releaseDate: new Date("2026-11-13"),
-      status: "now_showing",
-      posterUrl: poster("Orbit Zero"),
-    },
-    {
-      title: "Paradise Road",
-      description: "Two estranged sisters take one last road trip.",
-      durationMinutes: 104,
-      genres: ["Comedy", "Drama"],
-      certificate: "PG",
-      releaseDate: new Date("2026-11-01"),
-      status: "now_showing",
-      posterUrl: poster("Paradise Road"),
-    },
-    {
-      title: "Laugh Track",
-      description: "A struggling comedian accidentally becomes a viral hit.",
-      durationMinutes: 98,
-      genres: ["Comedy"],
-      certificate: "PG",
-      releaseDate: new Date("2026-11-08"),
-      status: "now_showing",
-      posterUrl: poster("Laugh Track"),
-    },
-    {
-      title: "Hollow Crown",
-      description: "A royal court hides a secret that could end a dynasty.",
-      durationMinutes: 150,
-      genres: ["Historical", "Drama"],
-      certificate: "R",
-      releaseDate: new Date("2026-12-12"),
-      status: "upcoming",
-      posterUrl: poster("Hollow Crown"),
-    },
-  ]);
+      posterUrl: poster(m.title),
+    })),
+  );
 
   const cinemas = await Cinema.insertMany([
     {
@@ -175,24 +221,8 @@ async function main() {
   });
   const halls = await Hall.insertMany(hallDefs);
 
-  // Showtimes: 4 slots a day for the next 7 days in every hall.
-  // Slots are 3.5 hours apart; the longest movie (150 min) + 20 min cleaning = 170 min,
-  // so shows in the same hall never overlap.
+  // Showtimes: 4 slots a day for the next 7 days in every hall (see THE SCHEDULE above).
   const nowShowing = movies.filter((m) => m.status === "now_showing");
-  const SLOTS = [
-    { h: 10, m: 0 },
-    { h: 13, m: 30 },
-    { h: 17, m: 0 },
-    { h: 20, m: 30 },
-  ];
-  const LANGUAGES = ["English", "Sinhala", "Tamil"];
-  const PRICE_MULTIPLIER: Record<string, number> = {
-    "2D": 1,
-    "3D": 1.25,
-    IMAX: 1.5,
-    "4DX": 1.6,
-  };
-  const BUFFER_MINUTES = 20;
   const priceFor = (baseUnits: number, format: string) =>
     Math.round(baseUnits * 100 * PRICE_MULTIPLIER[format]); // cents
 
@@ -231,9 +261,17 @@ async function main() {
   }
   await Showtime.insertMany(showtimes);
 
+  const withoutPoster = MOVIE_DEFS.filter((m) => !POSTERS[m.title]).map(
+    (m) => m.title,
+  );
   console.log(
     `Seeded: ${movies.length} movies, ${cinemas.length} cinemas, ${halls.length} halls, ${showtimes.length} showtimes`,
   );
+  if (withoutPoster.length > 0) {
+    console.log(
+      `Placeholder posters used for: ${withoutPoster.join(", ")} (fill in POSTERS at the top of the script)`,
+    );
+  }
   await mongoose.disconnect();
 }
 
